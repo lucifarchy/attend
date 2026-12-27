@@ -469,6 +469,12 @@ body:has(#lockScreen[style*="display:flex"]) #desk{visibility:hidden}
 .timeoutRow{justify-content:space-between;gap:6px}
 .timeoutRow span{display:flex;align-items:center;gap:6px}
 #lockScreen .timeoutRow input,#prefs .timeoutRow input{width:78px;padding:7px;border:1px solid #dce0ea;border-radius:8px;text-align:center;font-size:16px}
+.idleControls .keepChoice{display:flex;align-items:center;gap:6px;margin:6px 0 2px;color:#34425e;font-size:14px;font-weight:600;cursor:pointer}
+.keepChoice span{color:#667598;font-size:12px;font-weight:400}
+#lockScreen .keepChoice input,#prefs .keepChoice input{width:18px;height:18px;margin:0;padding:0;accent-color:#4757cc}
+.idleControls>small{font-size:12px;color:#667598;line-height:1.45}
+.idleControls>small[hidden]{display:none!important}
+.timeoutRow input:disabled{opacity:.5}
 #prefs .idlePane{padding:14px;background:#f4f6fc;border-radius:12px;margin:12px 0}
 #prefs .idlePane button{margin-top:10px}
 #lockError:empty{display:none}
@@ -515,7 +521,7 @@ body:has(#lockScreen[style*="display:flex"]) #desk{visibility:hidden}
     <form onsubmit="loginCloud(event)">
 <input id="mail" type="email" aria-label="이메일" placeholder="이메일" autocomplete="username" required>
 <input id="lockInput" type="password" aria-label="비밀번호" placeholder="비밀번호" autocomplete="current-password" required>
-<label class="remember"><input type="checkbox" id="rememberEmail">이메일 저장</label><label class="timeoutRow">자동 로그아웃<span><input type="number" min="1" max="480" step="1" required inputmode="numeric" id="loginMinutes" aria-label="자동 로그아웃 시간(분)">분</span></label><div id="lockError" role="alert"></div><button id="signIn">로그인</button>
+<label class="remember"><input type="checkbox" id="rememberEmail">이메일 저장</label><div class="idleControls"><label class="timeoutRow">자동 로그아웃<span><input type="number" min="1" max="480" step="1" required inputmode="numeric" id="loginMinutes" aria-label="자동 로그아웃 시간(분)">분</span></label><label class="keepChoice"><input type="checkbox" id="loginKeep" aria-describedby="loginKeepHelp">사용 안 함 <span>· 로그인 유지</span></label><small id="loginKeepHelp" hidden>이 브라우저를 닫았다 열어도 로그인됩니다. 개인 기기에서만 사용하세요.</small></div><div id="lockError" role="alert"></div><button id="signIn">로그인</button>
 <small>이 기기의 미사용 시간 기준 · 1~480분</small>
 </form></div></div>
 <dialog id="passDlg"><h3>비밀번호 변경</h3><input type="password" id="nextPass" placeholder="새 비밀번호 12자 이상"><input type="password" id="repeatPass" placeholder="새 비밀번호 확인"><p id="changeInfo"></p><button onclick="changePassword()">변경</button><button onclick="passDlg.close()">취소</button></dialog>
@@ -613,7 +619,7 @@ body:has(#lockScreen[style*="display:flex"]) #desk{visibility:hidden}
 <div id="dashPage"><div class="heading"><button id="workTab" onclick="openDash('work')">업무 <span id="cntWork"></span></button><button id="personalTab" onclick="openDash('personal')">개인 <span id="cntPersonal"></span></button><button class="primary" onclick="if(data[curTab].some(c=>c.id===groupKey))openTM(groupKey);else{openTMGlobal();setTMTab(curTab)}">＋ 링크 추가</button></div><section id="libraryTools"><div id="filters"></div><div id="libLine"><span id="matchCount"></span><button id="modeSwitch" onclick="changeMode()"></button></div></section><div id="editGuide"><span>링크를 눌러 수정하거나 ⠿을 끌어 순서를 바꾸세요.</span><button onclick="manageCategories()">분류 관리</button></div><p id="noMatch">고정한 링크가 없습니다. 전체에서 ☆을 누르면 하루 보기에도 표시됩니다.</p><div id="dashMain"></div></div>
 </main></div>
 <dialog id="finder"><input id="query" placeholder="링크 이름, 주소, 분류 검색" oninput="lookup(this.value)" onkeydown="if(event.key==='Enter')results.querySelector('a')?.click()"><div id="results"></div><button onclick="finder.close()">닫기</button></dialog>
-<dialog id="categories"></dialog><dialog id="prefs"><h3>계정 및 데이터</h3><div class="idlePane"><label class="timeoutRow">자동 로그아웃<span><input type="number" min="1" max="480" step="1" required inputmode="numeric" id="prefMinutes" aria-label="자동 로그아웃 시간(분)">분</span></label><small>이 기기의 미사용 시간 기준 · 1~480분</small><button class="primary" onclick="if(setMinutes(by('prefMinutes')))prefs.close()">시간 저장</button></div><button onclick="prefs.close();syncLoad()">지금 동기화</button><button onclick="prefs.close();legacy()">V5 자료 이전 및 정리</button><button onclick="prefs.close();passDlg.showModal()">비밀번호 변경</button><button onclick="prefs.close();quitCloud()">로그아웃</button><button onclick="prefs.close()">닫기</button></dialog>
+<dialog id="categories"></dialog><dialog id="prefs"><h3>계정 및 데이터</h3><div class="idlePane"><div class="idleControls"><label class="timeoutRow">자동 로그아웃<span><input type="number" min="1" max="480" step="1" required inputmode="numeric" id="prefMinutes" aria-label="자동 로그아웃 시간(분)">분</span></label><label class="keepChoice"><input type="checkbox" id="prefKeep" aria-describedby="prefKeepHelp">사용 안 함 <span>· 로그인 유지</span></label><small id="prefKeepHelp" hidden>이 브라우저를 닫았다 열어도 로그인됩니다. 개인 기기에서만 사용하세요.</small></div><small>미사용 시간 기준 · 1~480분</small><button class="primary" onclick="if(saveIdleSettings('pref'))prefs.close()">설정 저장</button></div><button onclick="prefs.close();syncLoad()">지금 동기화</button><button onclick="prefs.close();legacy()">V5 자료 이전 및 정리</button><button onclick="prefs.close();passDlg.showModal()">비밀번호 변경</button><button onclick="prefs.close();quitCloud()">로그아웃</button><button onclick="prefs.close()">닫기</button></dialog>
 <!-- 타일 모달 -->
 <div class="modal-bg" id="tileModal" role="dialog" aria-modal="true" aria-labelledby="tileModalTitle">
   <div class="modal">
@@ -1236,11 +1242,31 @@ async function api(path,body,token,method='POST'){
 }
 async function rpc(known,changes){
  if(!session)throw Error();
- if(Date.now()>session.until-90000){
- const s=await api('/auth/v1/token?grant_type=refresh_token',{refresh_token:session.refresh_token});
- session={...s,until:Date.now()+s.expires_in*1000}
- }
+ if(Date.now()>session.until-90000)await refreshCloudSession();
+ if(!session||closing)throw Error();
  return api('/rest/v1/rpc/kkilko_sync_v6',{known,changes},session.access_token)
+}
+function unlockCloud(answer){
+ for(const k of queued.keys())delete answer.rows[k];
+ applyRows(answer.rows,true);
+ ready=true;
+ lastUse=Date.now();
+ armIdle();
+ by('desk').inert=false;
+ by('lockScreen').style.display='none';
+ by('lockError').textContent='';
+ status('✓ 동기화됨');
+ if(queued.size)syncLoad();
+ if(localStorage.getItem('kk_room_1'))by('legacyAlert').hidden=false;
+}
+function lockCloud(message){
+ ready=false;
+ session=null;
+ armIdle();
+ by('desk').inert=true;
+ document.querySelectorAll('dialog[open]').forEach(d=>d.close());
+ by('lockScreen').style.display='flex';
+ by('lockError').textContent=message;
 }
 function validate(k,v){
  if(!cloudKeys.includes(k)||!v||typeof v!=='object'||Array.isArray(v)!==['lf_students','lf_memo_docs'].includes(k))throw Error('형식 오류');
@@ -1286,7 +1312,7 @@ function syncLoad(){
  do{
  const pending=new Map(queued);
  const answer=await rpc({...version},Object.fromEntries(pending));
- if(closing)return;
+ if(closing||!ready)return;
  if(answer.conflicts){clash=answer.conflicts;by('conflictText').textContent=clash.map(k=>labels[k]).join(' · ');by('conflictBox').hidden=false;status('충돌 확인');return}
  const rows={};
  for(const [k,r] of Object.entries(answer.rows)){
@@ -1310,14 +1336,15 @@ async function resolveClash(mine){
  }catch{status('연결 확인')}
 }
 async function loginCloud(e){
- e.preventDefault();if(session||closing)return;
+ e.preventDefault();if(session||closing||restoringSession)return;
  const button=by('signIn'),err=by('lockError');button.disabled=true;err.textContent='계정 확인 중…';
  try{
  const address=by('mail').value.trim();const s=await api('/auth/v1/token?grant_type=password',{email:address,password:by('lockInput').value});
  session={...s,until:Date.now()+s.expires_in*1000};
  const answer=await rpc({},{});
- if(queued.size){for(const k of queued.keys())delete answer.rows[k]}applyRows(answer.rows,true);ready=true;rememberLogin(address);setMinutes(by("loginMinutes"));lastUse=Date.now();by('desk').inert=false;by('lockScreen').style.display='none';status('✓ 동기화됨');if(queued.size)syncLoad();
- if(localStorage.getItem('kk_room_1'))by('legacyAlert').hidden=false
+ rememberLogin(address);
+ saveIdleSettings('login');
+ unlockCloud(answer);
  }catch(x){
  err.textContent=session?'계정 권한 또는 서버 설정을 확인하세요.':x.status===400?'이메일과 비밀번호를 확인하세요.':'로그인 연결을 확인하세요.';
  session=null
@@ -1328,6 +1355,7 @@ async function quitCloud(auto=false){
  if(auto&&queued.size){const token=session?.access_token;ready=false;session=null;by('desk').inert=true;document.querySelectorAll('dialog[open]').forEach(d=>d.close());by('lockScreen').style.display='flex';by('lockError').textContent='저장 대기 중입니다. 다시 로그인하면 이어서 처리합니다.';if(token)fetch(SB_URL+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+token},keepalive:true}).catch(()=>{});return}
  if(!auto){await syncLoad();if(queued.size&&!confirm('저장되지 않은 수정이 있습니다. 버리고 로그아웃할까요?'))return}
  closing=true;ready=false;document.body.style.visibility='hidden';
+ clearKeptSession();
  const token=session?.access_token;session=null;
  if(token)fetch(SB_URL+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+token},keepalive:true}).catch(()=>{});
  location.reload()
@@ -1386,8 +1414,7 @@ function legacy(){
  make('button',d,'닫기').onclick=()=>d.close();d.showModal()
 }
 function checkIdle(){
- if(!ready)return;
- if(Date.now()-lastUse>=idleMinutes*60000){quitCloud(true);return}
+ if(ready&&idleMinutes!==null&&Date.now()-lastUse>=idleMinutes*60000)quitCloud(true);
 }
 for(const ev of ['pointerdown','keydown','touchstart','wheel'])addEventListener(ev,()=>{checkIdle();lastUse=Date.now();armIdle()},{capture:true,passive:true});
 setInterval(()=>{checkIdle();if(ready&&!document.hidden)syncLoad()},15000);
@@ -2625,8 +2652,8 @@ ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 -->
 <script>const emailKey='kk_saved_mail',idleKey='kk_idle_minutes';
-let idleMinutes=Number(localStorage.getItem(idleKey)),idleTimer;
-if(!Number.isInteger(idleMinutes)||idleMinutes<1||idleMinutes>480)idleMinutes=15;
+const keptSessionKey='kk_kept_session';
+let idleMinutes=loadIdleMinutes(),idleTimer,restoringSession=false;
 const savedMail=localStorage.getItem(emailKey)||'';
 by('rememberEmail').checked=!!savedMail;
 if(savedMail)by('mail').value=savedMail;
@@ -2637,16 +2664,124 @@ function rememberLogin(address){
 }
 function armIdle(){
  clearTimeout(idleTimer);
- if(ready&&!closing)idleTimer=setTimeout(checkIdle,Math.max(1,lastUse+idleMinutes*60000-Date.now()))
+ if(ready&&!closing&&idleMinutes!==null){
+  idleTimer=setTimeout(checkIdle,Math.max(1,lastUse+idleMinutes*60000-Date.now()));
+ }
 }
-function setMinutes(input){
- if(!input.checkValidity()){input.reportValidity();return false}
- idleMinutes=Number(input.value);if(idleMinutes===15)localStorage.removeItem(idleKey);else localStorage.setItem(idleKey,idleMinutes);
- by('loginMinutes').value=by('prefMinutes').value=idleMinutes;
- lastUse=Date.now();armIdle();return true
+function loadIdleMinutes(){
+ const value=localStorage.getItem(idleKey);
+ if(value==='off')return null;
+ const minutes=Number(value);
+ return Number.isInteger(minutes)&&minutes>=1&&minutes<=480?minutes:15;
 }
-by('loginMinutes').value=by('prefMinutes').value=idleMinutes;
-by('prefs').addEventListener('toggle',()=>{by('prefMinutes').value=idleMinutes});
+function updateIdleForm(prefix,reset=false){
+ const checkbox=by(prefix+'Keep');
+ const input=by(prefix+'Minutes');
+ if(reset){
+  checkbox.checked=idleMinutes===null;
+  input.value=idleMinutes??15;
+ }
+ input.disabled=checkbox.checked;
+ by(prefix+'KeepHelp').hidden=!checkbox.checked;
+}
+function readKeptSession(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(keptSessionKey));
+  if(typeof saved?.id==='string'&&typeof saved.refreshToken==='string')return saved;
+ }catch{}
+ return null;
+}
+function writeKeptSession(){
+ localStorage.setItem(keptSessionKey,JSON.stringify({
+  id:session.keepId,
+  refreshToken:session.refresh_token
+ }));
+}
+function clearKeptSession(){
+ if(session)session.keepId=null;
+ localStorage.removeItem(keptSessionKey);
+}
+function saveIdleSettings(prefix){
+ const input=by(prefix+'Minutes');
+ if(!input.reportValidity())return false;
+ idleMinutes=by(prefix+'Keep').checked?null:Number(input.value);
+ if(idleMinutes===null){
+  session.keepId??=crypto.randomUUID();
+  writeKeptSession();
+  localStorage.setItem(idleKey,'off');
+ }else{
+  if(idleMinutes===15)localStorage.removeItem(idleKey);
+  else localStorage.setItem(idleKey,idleMinutes);
+  clearKeptSession();
+ }
+ updateIdleForm('login',true);
+ updateIdleForm('pref',true);
+ lastUse=Date.now();
+ armIdle();
+ return true;
+}
+async function refreshCloudSession(){
+ // Serialize use of the rotating refresh token across tabs of this browser.
+ async function refresh(){
+  const previous=session;
+  if(!previous||closing)throw Error('로그인 필요');
+  if(Date.now()<=previous.until-90000)return;
+  const saved=previous.keepId?readKeptSession():null;
+  if(previous.keepId&&saved?.id!==previous.keepId)throw Error('로그인 필요');
+  let auth;
+  try{
+   auth=await api('/auth/v1/token?grant_type=refresh_token',{
+    refresh_token:saved?.refreshToken??previous.refresh_token
+   });
+  }catch(error){
+   if(saved&&readKeptSession()?.id===saved.id&&[400,401,403].includes(error.status)){
+    clearKeptSession();
+    lockCloud('로그인 정보를 다시 입력하세요.');
+   }
+   throw error;
+  }
+  if(session!==previous||closing)throw Error('로그인 필요');
+  if(previous.keepId&&readKeptSession()?.id!==previous.keepId)throw Error('로그인 필요');
+  session={...auth,until:Date.now()+auth.expires_in*1000,keepId:previous.keepId};
+  if(session.keepId)writeKeptSession();
+ }
+ if(navigator.locks)await navigator.locks.request(keptSessionKey,refresh);
+ else await refresh();
+}
+async function restoreKeptSession(){
+ const saved=readKeptSession();
+ if(idleMinutes!==null||!saved)return;
+ const button=by('signIn');
+ restoringSession=true;
+ button.disabled=true;
+ by('lockError').textContent='로그인 상태 확인 중…';
+ try{
+  session={keepId:saved.id,until:0};
+  const answer=await rpc({},{});
+  if(!session||readKeptSession()?.id!==saved.id)throw Error('로그인 필요');
+  unlockCloud(answer);
+ }catch(error){
+  if([400,401,403].includes(error.status)&&readKeptSession()?.id===saved.id)clearKeptSession();
+  lockCloud('로그인 정보를 다시 입력하세요.');
+ }finally{
+  restoringSession=false;
+  button.disabled=false;
+ }
+}
+for(const prefix of ['login','pref']){
+ updateIdleForm(prefix,true);
+ by(prefix+'Keep').addEventListener('change',()=>updateIdleForm(prefix));
+}
+by('prefs').addEventListener('toggle',()=>updateIdleForm('pref',true));
+addEventListener('storage',event=>{
+ if(event.key!==keptSessionKey&&event.key!==null)return;
+ if(session?.keepId&&readKeptSession()?.id!==session.keepId){
+  idleMinutes=loadIdleMinutes();
+  updateIdleForm('login',true);
+  lockCloud('이 브라우저의 다른 탭에서 로그인 상태가 변경되었습니다.');
+ }
+});
+restoreKeptSession();
 function manageCategories(){
  const d=by('categories');d.replaceChildren();
  const top=make('div',d,'');make('h3',top,'분류 관리');
