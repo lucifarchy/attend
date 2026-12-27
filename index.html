@@ -591,9 +591,10 @@ body:has(#teachScreen[open]) #desk{visibility:hidden}
 #teachTimeChip[data-ended=true]{color:#a34822}
 .teach-stage{position:relative;min-width:0;min-height:0;background:var(--board-bg,#fff);overflow:hidden}
 #teachMessage,#teachInk,#teachCanvas{width:100%;height:100%;margin:0;border:0;border-radius:0}
-#teachMessage{position:relative;display:block;padding:clamp(14px,2vw,38px);overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:transparent;color:var(--board-ink,#141c2c);font-family:var(--board-font,system-ui,sans-serif);font-size:var(--board-size,75px);font-weight:var(--board-weight,700);line-height:1.44;letter-spacing:-.027em;text-align:var(--board-align,left);outline:0;overscroll-behavior:contain;box-shadow:none}
+#teachMessage{position:relative;display:block;padding:clamp(14px,2vw,38px);overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:transparent;color:var(--board-ink,#141c2c);font-family:var(--board-font,system-ui,sans-serif);font-size:var(--board-size,75px);font-weight:var(--board-weight,700);line-height:var(--board-leading,1.44);letter-spacing:var(--board-tracking,-.027em);text-align:var(--board-align,left);outline:0;overscroll-behavior:contain;box-shadow:none}
 #teachMessage[data-empty=true]::before{content:'칠판에 내용을 입력하세요.';position:absolute;inset-inline:clamp(14px,2vw,38px);pointer-events:none;color:#687389;font-size:.56em;font-weight:500}
 #teachMessage ::selection,#teachMessage::selection{background:#b5c8fb;color:#172348}
+#teachMessage img,#teachPrintPage .teach-print-text img{max-width:100%;height:auto;vertical-align:middle}
 #teachMessage:focus-visible{box-shadow:inset 0 0 0 1px #6993d466}
 #teachCanvas{display:block;background:transparent;touch-action:none;cursor:crosshair}
 #teachScreen [hidden]{display:none!important}
@@ -617,6 +618,8 @@ body:has(#teachScreen[open]) #desk{visibility:hidden}
 .teach-library-panel input{width:100%;min-width:0;padding:9px 11px;font:inherit;font-size:16px;color:#17213a;background:#fff;border:1px solid #dce3ee;border-radius:9px}
 .teach-library-toolbar{display:flex;align-items:center;gap:6px;margin-top:12px}
 .teach-library-toolbar button{flex:none}
+.teach-import-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.teach-import-tools small{font-size:12px;color:#4e5d78}
 #teachSaveHeading{min-width:0;overflow-wrap:anywhere}
 #teachSaveForm,#teachSaveForm label{display:grid;gap:8px;margin-top:7px}
 #teachSaveMessage:empty{display:none}
@@ -864,7 +867,7 @@ body:has(#teachScreen[open]) #desk{visibility:hidden}
      <label class="teach-field teach-font-field">글꼴 <select id="teachFont"></select></label>
      <div class="teach-stepper" aria-label="글자 크기">
       <button id="teachSizeDown" aria-label="글자 크기 줄이기" title="글자 크기 줄이기">−</button>
-      <input id="teachSize" type="number" inputmode="numeric" min="18" max="240" step="1" value="75" aria-label="글자 크기">
+      <input id="teachSize" type="number" inputmode="numeric" min="8" max="300" step="1" value="75" aria-label="글자 크기">
       <button id="teachSizeUp" aria-label="글자 크기 키우기" title="글자 크기 키우기">＋</button>
      </div>
      <button id="teachBold" aria-label="굵게" aria-pressed="true" title="굵게">B</button>
@@ -874,10 +877,12 @@ body:has(#teachScreen[open]) #desk{visibility:hidden}
       <input id="teachHighlightColor" type="color" value="#fff176" aria-label="형광펜 색상">
      </div>
      <label class="teach-field teach-list-field"><select id="teachListStyle" aria-label="번호와 글머리 기호" title="현재 줄 또는 선택한 여러 줄에 적용">
-      <option value="">번호 · 기호</option><option value="number">1. 2. 3. 번호</option><option value="dot">• 점</option><option value="circle">○ 빈 원</option><option value="dash">– 대시</option><option value="none">기호 지우기</option>
+      <option value="">번호 · 기호</option><option value="number">1. 2. 3. 번호</option><option value="dot">• 점</option><option value="circle">○ 빈 원</option><option value="dash">– 대시</option>
+      <optgroup label="교시"><option value="period1">1교시</option><option value="period2">2교시</option><option value="period3">3교시</option><option value="period4">4교시</option><option value="period5">5교시</option><option value="period6">6교시</option></optgroup>
+      <option value="none">기호 지우기</option>
      </select></label>
      <label class="teach-field">정렬 <select id="teachAlign">
-      <option value="left">왼쪽</option><option value="center">가운데</option><option value="right">오른쪽</option>
+      <option value="left">왼쪽</option><option value="center">가운데</option><option value="right">오른쪽</option><option value="justify">양쪽</option>
      </select></label>
     </div>
     <div id="teachInkTools" class="teach-tool-row" role="group" aria-label="펜 도구" hidden>
@@ -933,6 +938,7 @@ body:has(#teachScreen[open]) #desk{visibility:hidden}
    <section id="teachBoardsPanel" class="teach-popover teach-library-panel" aria-labelledby="teachBoardsHeading" hidden>
     <div class="feature-head"><h3 id="teachBoardsHeading">저장한 판서</h3><button type="button" data-close-teach-panel>닫기</button></div>
     <div class="teach-library-toolbar"><input id="teachBoardSearch" type="search" placeholder="제목으로 찾기" aria-label="저장한 판서 검색"><button type="button" id="teachNewBoard" class="primary">＋ 새 판서</button></div>
+    <div class="teach-import-tools"><button type="button" id="teachImportLegacy">기존 판서 가져오기</button><small id="teachImportStatus" role="status"></small></div>
     <div id="teachBoardSwitch" hidden>
      <p>현재 판서에 저장하지 않은 변경이 있습니다.</p>
      <div class="feature-footer"><button id="teachSwitchCancel">취소</button><button id="teachSwitchDiscard">저장하지 않고 계속</button><button id="teachSwitchSave" class="primary">저장하고 계속</button></div>
@@ -3029,21 +3035,27 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
  ['dongle',['Dongle','400;700','sans-serif','동글']],
  ['poor-story',['Poor Story','400','cursive','푸어스토리']],
  ['nanum-pen',['Nanum Pen Script','400','cursive','나눔손글씨 펜']],
- ['yeon-sung',['Yeon Sung','400','cursive','연성']]
+ ['yeon-sung',['Yeon Sung','400','cursive','연성']],
+ ['legacy-brush',['Nanum Brush Script','400','cursive','나눔손글씨 붓']],
+ ['legacy-cute',['Cute Font','400','cursive','귀여운글씨']],
+ ['legacy-dotum',['Dotum',null,'"돋움", "Noto Sans KR", sans-serif','돋움']],
+ ['legacy-malgun',['Malgun Gothic',null,'"맑은 고딕", "Noto Sans KR", sans-serif','맑은 고딕']]
 ]);
 const teachDefaultStyle={font:'sans',size:75,bold:true,ink:'#141c2c',highlight:'#fff176',background:'#ffffff',align:'left',version:2};
-const teachTextLimit=6000;
+const teachTextLimit=60000;
 const teachColorPattern=/^#[0-9a-f]{6}$/i;
 const boardEditor=by('teachMessage');
-const boardStyleKeys=['font','size','bold','ink','mark'];
+const boardStyleKeys=['font','size','bold','ink','mark','italic','underline','strike','align','picture','pictureWidth','pictureHeight'];
 const boardBlockTags=new Set(['DIV','P']);
+const boardAlignments=['left','center','right','justify'];
+const pictureCharacter='\ufffc';
 const boardRequestedFonts=new Map();
 let boardSelection=null,boardCaret=0,boardSignature='',boardComposing=false,boardApplying=false;
 window.boardEditInProgress=()=>boardComposing||boardApplying;
 
 function safeTeachSize(value){
  const size=Number.isFinite(value)?Math.round(value):teachDefaultStyle.size;
- return Math.max(18,Math.min(240,size));
+ return Math.max(8,Math.min(300,size));
 }
 
 function safeTeachStyle(style){
@@ -3055,13 +3067,18 @@ function safeTeachStyle(style){
   ink:teachColorPattern.test(style?.ink)?style.ink:teachDefaultStyle.ink,
   highlight:teachColorPattern.test(style?.highlight)?style.highlight:teachDefaultStyle.highlight,
   background:teachColorPattern.test(style?.background)?style.background:teachDefaultStyle.background,
-  align:['left','center','right'].includes(style?.align)?style.align:teachDefaultStyle.align,
+  align:boardAlignments.includes(style?.align)?style.align:teachDefaultStyle.align,
+  legacy:style?.legacy===true,
   version:2
  };
 }
 
 function boardFontFamily(id){
  const [name,weights,fallback]=teachFonts.get(id);
+ if(!weights){
+  boardFontFamily('sans');
+  return '"'+name+'", '+fallback;
+ }
  if(!boardRequestedFonts.has(id)){
   const url=new URL('https://fonts.googleapis.com/css2');
   url.searchParams.set('family',name+':wght@'+weights);
@@ -3083,13 +3100,28 @@ function safeBoardRunStyle(style){
  if(typeof style.bold==='boolean')valid.bold=style.bold;
  if(teachColorPattern.test(style.ink))valid.ink=style.ink.toLowerCase();
  if(teachColorPattern.test(style.mark))valid.mark=style.mark.toLowerCase();
+ for(const key of ['italic','underline','strike']){
+  if(typeof style[key]==='boolean')valid[key]=style[key];
+ }
+ if(boardAlignments.includes(style.align))valid.align=style.align;
+ if(safeBoardPicture(style.picture)){
+  valid.picture=style.picture;
+  for(const key of ['pictureWidth','pictureHeight']){
+   const size=style[key];
+   if(Number.isFinite(size)&&size>0&&size<=8192)valid[key]=Math.round(size);
+  }
+ }
  return valid;
+}
+
+function safeBoardPicture(src){
+ return typeof src==='string'&&src.length<=1500000&&/^data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/i.test(src);
 }
 
 function appendBoardRun(runs,text,style={}){
  if(!text)return;
  const last=runs.at(-1);
- if(last&&boardStyleKeys.every(key=>last[key]===style[key]))last.text+=text;
+ if(last&&!style.picture&&boardStyleKeys.every(key=>last[key]===style[key]))last.text+=text;
  else runs.push({text,...style});
 }
 
@@ -3104,7 +3136,13 @@ function normalizedBoardRuns(input){
   if(!remaining)break;
   if(!run||typeof run.text!=='string')continue;
   const text=run.text.slice(0,remaining).replace(/[\uD800-\uDBFF]$/u,'');
-  appendBoardRun(runs,text,safeBoardRunStyle(run));
+  const style=safeBoardRunStyle(run);
+  if(text!==pictureCharacter){
+   delete style.picture;
+   delete style.pictureWidth;
+   delete style.pictureHeight;
+  }
+  appendBoardRun(runs,text,style);
   remaining-=text.length;
  }
  return runs;
@@ -3126,9 +3164,16 @@ function styleFromBoardElement(element,previous){
   size:data.boardSize?Number(data.boardSize):undefined,
   bold:data.boardBold!==undefined?data.boardBold==='true':undefined,
   ink:data.boardInk,
-  mark:data.boardMark
+  mark:data.boardMark,
+  italic:data.boardItalic!==undefined?data.boardItalic==='true':undefined,
+  underline:data.boardUnderline!==undefined?data.boardUnderline==='true':undefined,
+  strike:data.boardStrike!==undefined?data.boardStrike==='true':undefined,
+  align:data.boardAlign
  });
  if(element.tagName==='B'||element.tagName==='STRONG')owned.bold=true;
+ if(element.tagName==='I'||element.tagName==='EM')owned.italic=true;
+ if(element.tagName==='U')owned.underline=true;
+ if(element.tagName==='S'||element.tagName==='STRIKE'||element.tagName==='DEL')owned.strike=true;
  const weight=element.style?.fontWeight;
  if(data.boardBold===undefined&&['bold','700','normal','400'].includes(weight))owned.bold=weight==='bold'||weight==='700';
  return {...previous,...owned};
@@ -3155,6 +3200,14 @@ function captureBoard(){
    }else if(child.nodeName==='BR'){
     positions.set(child,[textLength]);
     if(child!==parent.lastChild)emit('\n',style);
+   }else if(child.nodeName==='IMG'&&safeBoardPicture(child.getAttribute('src'))){
+    positions.set(child,[textLength]);
+    emit(pictureCharacter,safeBoardRunStyle({
+     align:style.align,
+     picture:child.getAttribute('src'),
+     pictureWidth:Number(child.getAttribute('width')),
+     pictureHeight:Number(child.getAttribute('height'))
+    }));
    }else if(child.nodeType===Node.ELEMENT_NODE){
     walk(child,styleFromBoardElement(child,style));
    }
@@ -3188,9 +3241,20 @@ function rememberBoardSelection(){
  renderBoardFormatControls();
 }
 
-function boardNodes(runs){
+function inlineBoardNodes(runs){
  const fragment=document.createDocumentFragment();
  for(const {text,...style} of runs){
+  if(text===pictureCharacter&&style.picture){
+   const image=document.createElement('img');
+   image.src=style.picture;
+   image.alt='판서 이미지';
+   image.draggable=false;
+   image.setAttribute('contenteditable','false');
+   if(style.pictureWidth)image.width=style.pictureWidth;
+   if(style.pictureHeight)image.height=style.pictureHeight;
+   fragment.append(image);
+   continue;
+  }
   if(!Object.keys(style).length){
    fragment.append(document.createTextNode(text));
    continue;
@@ -3217,8 +3281,42 @@ function boardNodes(runs){
    span.dataset.boardMark=style.mark;
    span.style.backgroundColor=style.mark;
   }
+  if(style.italic!==undefined){
+   span.dataset.boardItalic=style.italic;
+   span.style.fontStyle=style.italic?'italic':'normal';
+  }
+  if(style.underline!==undefined)span.dataset.boardUnderline=style.underline;
+  if(style.strike!==undefined)span.dataset.boardStrike=style.strike;
+  if(style.underline||style.strike)span.style.textDecorationLine=[style.underline?'underline':'',style.strike?'line-through':''].filter(Boolean).join(' ');
   fragment.append(span);
  }
+ return fragment;
+}
+
+function boardNodes(runs){
+ if(!runs.some(run=>run.align))return inlineBoardNodes(runs);
+ const fragment=document.createDocumentFragment();
+ let line=[];
+ function appendLine(){
+  const block=document.createElement('div');
+  const align=line.find(run=>run.align)?.align;
+  if(align){
+   block.dataset.boardAlign=align;
+   block.style.textAlign=align;
+  }
+  block.append(inlineBoardNodes(line));
+  if(!block.hasChildNodes())block.append(document.createElement('br'));
+  fragment.append(block);
+  line=[];
+ }
+ for(const {text,...style} of runs){
+  const lines=text.split('\n');
+  lines.forEach((part,index)=>{
+   if(index)appendLine();
+   appendBoardRun(line,part,style);
+  });
+ }
+ appendLine();
  return fragment;
 }
 
@@ -3356,6 +3454,8 @@ function renderTeachStyle(settings){
  styles.setProperty('--board-ink',format.ink);
  styles.setProperty('--board-bg',format.background);
  styles.setProperty('--board-align',format.align);
+ styles.setProperty('--board-leading',format.legacy?'1.5':'1.44');
+ styles.setProperty('--board-tracking',format.legacy?'normal':'-.027em');
  renderBoardFormatControls();
 }
 
@@ -3446,7 +3546,7 @@ by('teachHighlightColor').onchange=event=>{
 };
 
 const boardListMarks={dot:'• ',circle:'○ ',dash:'– '};
-const boardListPrefix=/^(?:([0-9]{1,4})\. |[•○–] )/;
+const boardListPrefix=/^(?:([0-9]{1,4})\. |([1-6])교시 |[•○–] )/;
 
 function boardLineStart(text,offset){
  return offset>0?text.lastIndexOf('\n',offset-1)+1:0;
@@ -3468,7 +3568,8 @@ function appendBoardSlice(target,runs,start,end){
 }
 
 function applyBoardList(kind){
- if(!ready||!(kind==='number'||kind==='none'||Object.hasOwn(boardListMarks,kind)))return;
+ const period=Number(kind.match(/^period([1-6])$/)?.[1]||0);
+ if(!ready||!(period||kind==='number'||kind==='none'||Object.hasOwn(boardListMarks,kind)))return;
  const source=captureBoard().runs;
  const text=boardPlainText(source);
  const start=boardLineStart(text,boardSelection?.start??boardCaret);
@@ -3478,10 +3579,11 @@ function applyBoardList(kind){
  appendBoardSlice(output,source,0,start);
  let index=start;
  let number=start?(Number(text.slice(boardLineStart(text,start-1),start-1).match(boardListPrefix)?.[1])||0)+1:1;
+ let nextPeriod=period;
  while(index<=end){
   const lineEnd=boardLineEnd(text,index);
   const old=text.slice(index,lineEnd).match(boardListPrefix)?.[0]||'';
-  const prefix=kind==='number'?number++ +'. ':kind==='none'?'':boardListMarks[kind];
+  const prefix=period?(nextPeriod<=6?nextPeriod++ +'교시 ':old):kind==='number'?number++ +'. ':kind==='none'?'':boardListMarks[kind];
   appendBoardRun(output,prefix);
   appendBoardSlice(output,source,index+old.length,lineEnd);
   if(lineEnd>=end)break;
@@ -3514,18 +3616,20 @@ function continueBoardList(event){
  }
  appendBoardSlice(output,runs,0,offset);
  let number=Number(prefix[1]);
- const marker=number?++number+'. ':prefix[0];
+ let period=Number(prefix[2]);
+ const marker=period?(period<6?++period+'교시 ':''):number?++number+'. ':prefix[0];
  appendBoardRun(output,'\n'+marker);
  const caret=offset+1+marker.length;
  appendBoardSlice(output,runs,offset,end);
  let lineEnd=end;
- if(number){
+ if(number||period){
   while(lineEnd<text.length){
    const nextStart=lineEnd+1;
    const nextEnd=boardLineEnd(text,nextStart);
    const nextPrefix=text.slice(nextStart,nextEnd).match(boardListPrefix);
-   if(!nextPrefix?.[1])break;
-   appendBoardRun(output,'\n'+(++number)+'. ');
+   if(!(period?nextPrefix?.[2]:nextPrefix?.[1]))break;
+   const nextMarker=period?(period<6?++period+'교시 ':nextPrefix[0]):++number+'. ';
+   appendBoardRun(output,'\n'+nextMarker);
    appendBoardSlice(output,runs,nextStart+nextPrefix[0].length,nextEnd);
    lineEnd=nextEnd;
   }
@@ -3558,7 +3662,10 @@ let selectedTeachLinks=new Set(),teachStroke=null,teachPointer=null,teachColor=c
 let teachInterval=null,teachLinkSignature='',importingPins=false;
 
 function roomWorkspace(){
- return classData.workspace??={tasks:[],classroom:{}};
+ const workspace=classData.workspace??={};
+ workspace.tasks??=[];
+ workspace.classroom??={};
+ return workspace;
 }
 
 function classroomSettings(){
@@ -4393,6 +4500,191 @@ by('teachScreen').addEventListener('close',()=>{
  saveThenSwitch=null;
 });
 window.refreshTeachBoardLibrary=refreshTeachBoardLibrary;
+
+const legacyPanserStorageKey='판서_docs';
+const legacyBoardBlocks=new Set(['DIV','P','SECTION','ARTICLE','LI','BLOCKQUOTE','H1','H2','H3','H4','H5','H6','PRE']);
+const ignoredLegacyElements=new Set(['SCRIPT','STYLE','META','LINK','IFRAME','OBJECT','EMBED','SVG','MATH','VIDEO','AUDIO','TEMPLATE','NOSCRIPT']);
+const legacyFontIds=new Map(Array.from(teachFonts,([id,details])=>[details[0].toLowerCase(),id]));
+legacyFontIds.set('돋움','legacy-dotum');
+legacyFontIds.set('맑은 고딕','legacy-malgun');
+legacyFontIds.set('source han sans','sans');
+legacyFontIds.set('source han serif','serif');
+let importingLegacyBoards=false;
+
+function legacyFontId(value){
+ if(!value)return undefined;
+ for(const family of value.split(',')){
+  const key=family.trim().replace(/^["']|["']$/g,'').toLowerCase();
+  if(legacyFontIds.has(key))return legacyFontIds.get(key);
+ }
+ if(/serif/i.test(value)&&!/(?:^|\W)sans-serif/i.test(value))return 'serif';
+ if(/monospace/i.test(value))return 'mono';
+}
+
+function legacyPaintColor(value){
+ if(!value||!CSS.supports('color',value))return undefined;
+ const ctx=document.createElement('canvas').getContext('2d');
+ ctx.fillStyle='#ffffff';
+ ctx.fillStyle=value;
+ const color=ctx.fillStyle;
+ return teachColorPattern.test(color)?color:undefined;
+}
+
+function legacyFontPixels(value){
+ const match=/^([0-9.]+)(px|pt)$/i.exec(value||'');
+ if(!match)return undefined;
+ return safeTeachSize(Number(match[1])*(match[2]==='pt'?4/3:1));
+}
+
+function legacyInlineStyle(node,previous){
+ const out={...previous};
+ const css=node.style;
+ const family=legacyFontId(css.fontFamily||node.getAttribute('face'));
+ if(family)out.font=family;
+ const levels=[10,13,16,18,24,32,48];
+ const fontSize=legacyFontPixels(css.fontSize)??(node.tagName==='FONT'?levels[Number(node.getAttribute('size'))-1]:undefined);
+ if(fontSize!==undefined)out.size=fontSize;
+ const weight=css.fontWeight;
+ if(node.tagName==='B'||node.tagName==='STRONG'||weight==='bold'||Number(weight)>=600)out.bold=true;
+ else if(weight&&(weight==='normal'||Number(weight)>0))out.bold=false;
+ if(node.tagName==='I'||node.tagName==='EM'||/italic|oblique/.test(css.fontStyle))out.italic=true;
+ else if(css.fontStyle==='normal')out.italic=false;
+ const decoration=css.textDecorationLine||css.textDecoration;
+ if(node.tagName==='U'||decoration.includes('underline'))out.underline=true;
+ if(['S','STRIKE','DEL'].includes(node.tagName)||decoration.includes('line-through'))out.strike=true;
+ const ink=legacyPaintColor(css.color||node.getAttribute('color'));
+ const mark=legacyPaintColor(css.backgroundColor);
+ if(ink)out.ink=ink;
+ if(mark)out.mark=mark;
+ const align=css.textAlign||node.getAttribute('align');
+ if(boardAlignments.includes(align))out.align=align;
+ return out;
+}
+
+function extractLegacyBoard(content){
+ const host=document.createElement('template');
+ host.innerHTML=content;
+ const runs=[];
+ function walk(parent,previous,inList=false){
+  const children=Array.from(parent.childNodes).filter(node=>!ignoredLegacyElements.has(node.nodeName.toUpperCase())&&
+    (node.nodeType!==Node.ELEMENT_NODE||node.namespaceURI==='http://www.w3.org/1999/xhtml')&&
+    !(node.nodeType===Node.TEXT_NODE&&!node.data.trim()&&node.data.includes('\n')));
+  let previousBlock=false;
+  let ordinal=Number(parent.getAttribute?.('start'))||1;
+  for(const [index,node] of children.entries()){
+   if(node.nodeType===Node.TEXT_NODE){
+    if(previousBlock)appendBoardRun(runs,'\n');
+    appendBoardRun(runs,node.data.replace(/[\t\n\r ]+/g,' '),previous);
+    previousBlock=false;
+    continue;
+   }
+   if(node.nodeType!==Node.ELEMENT_NODE)continue;
+   const isList=node.tagName==='OL'||node.tagName==='UL';
+   const isBlock=isList||legacyBoardBlocks.has(node.tagName);
+   if(index&&(previousBlock||isBlock))appendBoardRun(runs,'\n');
+   const style=legacyInlineStyle(node,previous);
+   if(node.tagName==='BR'){
+    if(node!==parent.lastChild)appendBoardRun(runs,'\n');
+   }else if(node.tagName==='IMG'){
+    const picture=node.getAttribute('src');
+    if(!safeBoardPicture(picture))throw Error('지원하지 않는 이미지');
+    const width=Number(node.getAttribute('width'))||parseFloat(node.style.width)||undefined;
+    const height=Number(node.getAttribute('height'))||parseFloat(node.style.height)||undefined;
+    appendBoardRun(runs,pictureCharacter,safeBoardRunStyle({picture,pictureWidth:width,pictureHeight:height,align:style.align}));
+   }else{
+    if(node.tagName==='LI'&&inList){
+     appendBoardRun(runs,parent.tagName==='OL'?(ordinal++)+'. ':'• ',style);
+    }
+    walk(node,style,isList);
+   }
+   previousBlock=isBlock;
+  }
+ }
+ walk(host.content,{});
+ const plain=boardPlainText(runs);
+ if(plain.length>teachTextLimit)throw Error('판서 길이 초과');
+ return normalizedBoardRuns(runs);
+}
+
+async function convertLegacyBoard(doc){
+ if(!doc||typeof doc.name!=='string'||!doc.name.trim()||typeof doc.content!=='string')throw Error('판서 형식 오류');
+ const richText=extractLegacyBoard(doc.content);
+ const message=boardPlainText(richText);
+ const format=safeTeachStyle({
+  font:legacyFontId(doc.fontFamily)||'sans',
+  size:Number(doc.fontSize)||75,
+  bold:true,
+  ink:'#000000',
+  background:legacyPaintColor(doc.bgColor)||'#ffffff',
+  legacy:true,
+  version:2
+ });
+ const snapshot={message,richText,format,strokes:[],mode:'text'};
+ const key=JSON.stringify([String(doc.id??''),doc.name,snapshot]);
+ const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(key));
+ const id='panser-'+Array.from(new Uint8Array(hash).slice(0,16),n=>n.toString(16).padStart(2,'0')).join('');
+ const original=Number(doc.id);
+ const ymd=String(doc.date??'').match(/^(\d{4})\D+(\d{1,2})\D+(\d{1,2})/);
+ const day=ymd?Date.UTC(Number(ymd[1]),Number(ymd[2])-1,Number(ymd[3]),-9):0;
+ const createdAt=Number.isFinite(original)&&original>0?original:day;
+ return {id,title:doc.name,createdAt,updatedAt:Math.max(createdAt,day),snapshot};
+}
+
+async function legacyCloudBoards(){
+ if(!session)throw Error('로그인 필요');
+ if(Date.now()>session.until-90000)await refreshCloudSession();
+ const rows=await api('/rest/v1/widget_data?id=eq.lf_panser_docs&select=data',undefined,session.access_token,'GET');
+ return Array.isArray(rows?.[0]?.data)?rows[0].data:[];
+}
+
+async function importLegacyTeachBoards(){
+ if(!ready||savingTeachBoard||importingLegacyBoards)return;
+ const button=by('teachImportLegacy'),indicator=by('teachImportStatus');
+ importingLegacyBoards=true;
+ button.disabled=true;
+ indicator.textContent='기존 판서를 확인하는 중…';
+ try{
+  let local=[],server=[],errors=0,connection=false;
+  try{
+   const raw=JSON.parse(localStorage.getItem(legacyPanserStorageKey)||'[]');
+   if(Array.isArray(raw))local=raw;
+  }catch{errors++}
+  try{server=await legacyCloudBoards()}catch{connection=true}
+  if(!ready)return;
+  const byId=new Set(savedTeachBoards().map(board=>board.id));
+  const added=[];
+  for(const original of [...server,...local]){
+   try{
+    const board=await convertLegacyBoard(original);
+    if(byId.has(board.id))continue;
+    byId.add(board.id);
+    added.push(board);
+   }catch{errors++}
+  }
+  if(!ready)return;
+  if(added.length){
+   const boards=savedTeachBoards();
+   const latestIds=new Set(boards.map(board=>board.id));
+   const fresh=added.filter(board=>!latestIds.has(board.id));
+   boards.push(...fresh);
+   if(fresh.length)await sbSet('kk_room_1',classData);
+   by('teachBoardSearch').value='';
+   renderSavedTeachBoards();
+   indicator.textContent=fresh.length+'개를 가져왔습니다.';
+  }else{
+   await syncLoad();
+   indicator.textContent=queued.has('kk_room_1')?'서버 저장 대기 중입니다.':server.length||local.length?'새로 가져올 판서가 없습니다.':'기존에 저장한 판서가 없습니다.';
+  }
+  if(connection)indicator.textContent+=' 기존 서버에 연결하지 못했습니다.';
+  if(errors)indicator.textContent+=' 변환하지 못한 항목 '+errors+'개가 있습니다.';
+ }catch{
+  indicator.textContent='서버 저장 대기 중입니다. 동기화 상태를 확인하세요.';
+ }finally{
+  button.disabled=false;
+  importingLegacyBoards=false;
+ }
+}
+by('teachImportLegacy').onclick=importLegacyTeachBoards;
 </script>
 <script>const emailKey='kk_saved_mail',idleKey='kk_idle_minutes';
 const keptSessionKey='kk_kept_session';
