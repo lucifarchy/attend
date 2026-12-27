@@ -568,7 +568,7 @@ body:has(#teachScreen[open]) #desk{visibility:hidden}
 #teachScreen .teach-mode button{border:0;background:transparent;padding-inline:8px}
 #teachScreen .teach-mode button[aria-pressed=true]{background:#fff!important;color:#2d438f!important;box-shadow:0 1px 2px #25355c1a}
 #teachScreen .teach-toolbar #teachClose{background:#e9eefb;color:#263a80;border-color:#d6dff5}
-#teachScreen .teach-toolbar #teachSaveToggle{background:#e7edff;color:#2c4291;border-color:#ced9f8}
+#teachScreen .teach-toolbar #teachNewWriting{background:#e7edff;color:#2c4291;border-color:#ced9f8}
 #teachMoreToggle{display:none}
 #teachScreen .teach-stepper{gap:0}
 #teachScreen .teach-stepper button:first-child{border-radius:7px 0 0 7px}
@@ -618,8 +618,8 @@ body:has(#teachScreen[open]) #desk{visibility:hidden}
 .teach-library-panel input{width:100%;min-width:0;padding:9px 11px;font:inherit;font-size:16px;color:#17213a;background:#fff;border:1px solid #dce3ee;border-radius:9px}
 .teach-library-toolbar{display:flex;align-items:center;gap:6px;margin-top:12px}
 .teach-library-toolbar button{flex:none}
-.teach-import-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
-.teach-import-tools small{font-size:12px;color:#4e5d78}
+.teach-import-tools,.teach-draft-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.teach-import-tools small,.teach-draft-tools small{font-size:12px;color:#4e5d78}
 #teachSaveHeading{min-width:0;overflow-wrap:anywhere}
 #teachSaveForm,#teachSaveForm label{display:grid;gap:8px;margin-top:7px}
 #teachSaveMessage:empty{display:none}
@@ -628,8 +628,6 @@ body:has(#teachScreen[open]) #desk{visibility:hidden}
 #teachBoardList .teach-open-board{flex:1;min-width:0;display:grid;gap:3px;text-align:left;overflow-wrap:anywhere;background:#f4f6fc}
 #teachBoardList .teach-open-board small{font-size:11px}
 #teachBoardList .teach-library-empty{font-size:14px;color:#56637f;padding:8px 0}
-#teachBoardSwitch{margin-top:10px;padding:9px;border:1px solid #f0dfbb;border-radius:9px;background:#fff7e8}
-#teachBoardSwitch p{margin-bottom:5px;color:#4a3e25}
 #teachPrintPage{display:none}
 @media print{
  @page{margin:13mm}
@@ -897,12 +895,13 @@ body:has(#teachScreen[open]) #desk{visibility:hidden}
    <div class="teach-actions">
     <button id="teachSync" title="지금 동기화" aria-label="지금 동기화"></button>
     <div class="teach-document-tools">
+     <button id="teachNewWriting">새 글쓰기</button>
      <button id="teachSaveToggle" aria-expanded="false" aria-controls="teachSavePanel">저장</button>
      <button id="teachBoardsToggle" aria-expanded="false" aria-controls="teachBoardsPanel">목록</button>
-     <button id="teachPrint">인쇄</button>
     </div>
     <button id="teachMoreToggle" aria-expanded="false" aria-controls="teachViewTools">더 보기</button>
     <div id="teachViewTools">
+    <button id="teachPrint">인쇄</button>
     <button id="teachTimerToggle" aria-expanded="false" aria-controls="teachClockPanel"><span class="teach-timer-label">타이머</span><span id="teachTimeChip" hidden></span></button>
     <button id="teachMaterialsToggle" aria-expanded="false" aria-controls="teachMaterialsPanel">자료</button>
     <button id="teachFull" title="전체 화면" aria-label="전체 화면"><span>전체</span><span class="teach-full-detail"> 화면</span></button>
@@ -937,12 +936,9 @@ body:has(#teachScreen[open]) #desk{visibility:hidden}
    </section>
    <section id="teachBoardsPanel" class="teach-popover teach-library-panel" aria-labelledby="teachBoardsHeading" hidden>
     <div class="feature-head"><h3 id="teachBoardsHeading">저장한 판서</h3><button type="button" data-close-teach-panel>닫기</button></div>
-    <div class="teach-library-toolbar"><input id="teachBoardSearch" type="search" placeholder="제목으로 찾기" aria-label="저장한 판서 검색"><button type="button" id="teachNewBoard" class="primary">＋ 새 판서</button></div>
+    <div class="teach-library-toolbar"><input id="teachBoardSearch" type="search" placeholder="제목으로 찾기" aria-label="저장한 판서 검색"><button type="button" id="teachNewBoard" class="primary">＋ 새 글쓰기</button></div>
+    <div class="teach-draft-tools"><button type="button" id="teachResumeDraft" disabled>임시글 불러오기</button><small id="teachDraftHint"></small></div>
     <div class="teach-import-tools"><button type="button" id="teachImportLegacy">기존 판서 가져오기</button><small id="teachImportStatus" role="status"></small></div>
-    <div id="teachBoardSwitch" hidden>
-     <p>현재 판서에 저장하지 않은 변경이 있습니다.</p>
-     <div class="feature-footer"><button id="teachSwitchCancel">취소</button><button id="teachSwitchDiscard">저장하지 않고 계속</button><button id="teachSwitchSave" class="primary">저장하고 계속</button></div>
-    </div>
     <ul id="teachBoardList"></ul>
    </section>
   </div>
@@ -1691,6 +1687,7 @@ async function loginCloud(e){
 }
 async function quitCloud(auto=false){
  if(closing)return;
+ window.flushTeachDraft?.();
  if(auto&&queued.size){const token=session?.access_token;ready=false;session=null;by('desk').inert=true;document.querySelectorAll('dialog[open]').forEach(d=>d.close());by('lockScreen').style.display='flex';by('lockError').textContent='저장 대기 중입니다. 다시 로그인하면 이어서 처리합니다.';if(token)fetch(SB_URL+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+token},keepalive:true}).catch(()=>{});return}
  if(!auto){await syncLoad();if(queued.size&&!confirm('저장되지 않은 수정이 있습니다. 버리고 로그아웃할까요?'))return}
  closing=true;ready=false;document.body.style.visibility='hidden';
@@ -1757,9 +1754,9 @@ function checkIdle(){
 }
 for(const ev of ['pointerdown','keydown','touchstart','wheel'])addEventListener(ev,()=>{checkIdle();lastUse=Date.now();armIdle()},{capture:true,passive:true});
 setInterval(()=>{checkIdle();if(ready&&!document.hidden)syncLoad()},15000);
-document.addEventListener('visibilitychange',()=>{checkIdle();if(ready)syncLoad()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)window.flushTeachDraft?.();checkIdle();if(ready)syncLoad()});
 addEventListener('online',syncLoad);
-addEventListener('beforeunload',e=>{if(!closing&&queued.size){e.preventDefault();e.returnValue=''}});
+addEventListener('beforeunload',e=>{if(!closing)window.flushTeachDraft?.();if(!closing&&queued.size){e.preventDefault();e.returnValue=''}});
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 
 let homeCalYear = new Date().getFullYear();
@@ -3044,7 +3041,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 const teachDefaultStyle={font:'sans',size:75,bold:true,ink:'#141c2c',highlight:'#fff176',background:'#ffffff',align:'left',version:2};
 const teachTextLimit=60000;
 const teachColorPattern=/^#[0-9a-f]{6}$/i;
-const boardEditor=by('teachMessage');
+let boardEditor=by('teachMessage');
 const boardStyleKeys=['font','size','bold','ink','mark','italic','underline','strike','align','picture','pictureWidth','pictureHeight'];
 const boardBlockTags=new Set(['DIV','P']);
 const boardAlignments=['left','center','right','justify'];
@@ -3336,12 +3333,12 @@ function renderBoardContent(settings){
 }
 
 function saveBoardContent(runs){
- const settings=classroomSettings();
+ const settings=teachBoard;
  settings.message=boardPlainText(runs);
  settings.richText=runs.some(run=>boardStyleKeys.some(key=>run[key]!==undefined))?runs:null;
  boardSignature=JSON.stringify(runs);
  boardEditor.dataset.empty=String(!settings.message);
- persistWorkspace();
+ scheduleTeachDraft();
 }
 
 function restoreBoardSelection({start,end}){
@@ -3427,7 +3424,7 @@ function selectionFormats(){
 
 function renderBoardFormatControls(){
  if(!by('teachScreen').open||boardApplying)return;
- const format=safeTeachStyle(classroomSettings().format);
+ const format=safeTeachStyle(teachBoard.format);
  const selection=selectionFormats();
  const chosen={...format,...selection[0]};
  by('teachFont').value=chosen.font;
@@ -3460,8 +3457,8 @@ function renderTeachStyle(settings){
 }
 
 function updateTeachStyle(change){
- const format=safeTeachStyle({...safeTeachStyle(classroomSettings().format),...change});
- updateTeach({format});
+ const format=safeTeachStyle({...safeTeachStyle(teachBoard.format),...change});
+ updateTeachBoard({format});
  return format;
 }
 
@@ -3493,15 +3490,31 @@ function handleBoardInput(){
  rememberBoardSelection();
 }
 
+function attachBoardInput(){
+ boardEditor.addEventListener('compositionstart',()=>{boardComposing=true});
+ boardEditor.addEventListener('compositionend',()=>{boardComposing=false;handleBoardInput()});
+ boardEditor.addEventListener('input',handleBoardInput);
+ boardEditor.addEventListener('paste',event=>{
+  event.preventDefault();
+  insertPlainBoardText(event.clipboardData.getData('text/plain'));
+ });
+ boardEditor.addEventListener('drop',event=>event.preventDefault());
+ boardEditor.addEventListener('beforeinput',continueBoardList);
+}
+
+function resetBoardEditor(){
+ const fresh=boardEditor.cloneNode(false);
+ boardEditor.replaceWith(fresh);
+ boardEditor=fresh;
+ boardSignature='';
+ boardSelection=null;
+ boardCaret=0;
+ boardComposing=false;
+ attachBoardInput();
+}
+
 document.addEventListener('selectionchange',rememberBoardSelection);
-boardEditor.addEventListener('compositionstart',()=>{boardComposing=true});
-boardEditor.addEventListener('compositionend',()=>{boardComposing=false;handleBoardInput()});
-boardEditor.addEventListener('input',handleBoardInput);
-boardEditor.addEventListener('paste',event=>{
- event.preventDefault();
- insertPlainBoardText(event.clipboardData.getData('text/plain'));
-});
-boardEditor.addEventListener('drop',event=>event.preventDefault());
+attachBoardInput();
 
 for(const [id,details] of teachFonts){
  by('teachFont').add(new Option(details[3],id));
@@ -3537,7 +3550,7 @@ by('teachSizeDown').onclick=()=>applyTextStyle({size:safeTeachSize(Number(by('te
 by('teachSizeUp').onclick=()=>applyTextStyle({size:safeTeachSize(Number(by('teachSize').value)+4)});
 by('teachHighlight').onclick=()=>{
  const highlighted=by('teachHighlight').getAttribute('aria-pressed')==='true';
- styleBoardSelection({mark:highlighted?undefined:safeTeachStyle(classroomSettings().format).highlight});
+ styleBoardSelection({mark:highlighted?undefined:safeTeachStyle(teachBoard.format).highlight});
 };
 by('teachHighlightColor').onchange=event=>{
  const color=event.target.value;
@@ -3642,7 +3655,6 @@ by('teachListStyle').onchange=event=>{
  applyBoardList(event.target.value);
  event.target.value='';
 };
-boardEditor.addEventListener('beforeinput',continueBoardList);
 
 const legacyPinsKey='lf_pinned_v1';
 const isoDay=/^\d{4}-\d{2}-\d{2}$/;
@@ -3673,11 +3685,23 @@ function classroomSettings(){
  settings.duration??=300;
  settings.remaining??=settings.duration;
  settings.endsAt??=0;
- settings.mode??='text';
- settings.message??='';
- settings.strokes??=[];
  settings.linkIds??=[];
  return settings;
+}
+
+function blankTeachBoard(){
+ return {boardId:null,draftId:crypto.randomUUID(),message:'',richText:null,format:safeTeachStyle(),mode:'text',strokes:[]};
+}
+
+let teachBoard=blankTeachBoard();
+
+function replaceTeachBoard(snapshot=null,boardId=null,draftId=null){
+ teachBoard=Object.assign(blankTeachBoard(),snapshot?structuredClone(snapshot):{},{boardId});
+ if(draftId)teachBoard.draftId=draftId;
+ teachStroke=null;
+ teachPointer=null;
+ resetBoardEditor();
+ renderTeachScreen();
 }
 
 function persistWorkspace(){
@@ -3980,6 +4004,7 @@ function renderTeachLinkChoices(){
 
 function openTeachScreen(){
  if(!ready||by('teachScreen').open)return;
+ replaceTeachBoard();
  setTeachPanel();
  by('teachScreen').showModal();
  renderTeachScreen();
@@ -4019,7 +4044,7 @@ function paintTeachInk(){
  const ctx=canvas.getContext('2d');
  ctx.setTransform(ratio,0,0,ratio,0,0);
  ctx.clearRect(0,0,width,height);
- const strokes=classroomSettings().strokes;
+ const strokes=teachBoard.strokes;
  for(const stroke of teachStroke?[...strokes,teachStroke]:strokes){
   if(!stroke.points.length)continue;
   ctx.beginPath();
@@ -4044,8 +4069,8 @@ function teachPoint(event){
 function finishTeachStroke(event){
  if(!teachStroke||event.pointerId!==teachPointer)return;
  if(ready&&event.type!=='pointercancel'){
-  classroomSettings().strokes.push(teachStroke);
-  persistWorkspace();
+  teachBoard.strokes.push(teachStroke);
+  scheduleTeachDraft();
  }
  teachStroke=null;
  teachPointer=null;
@@ -4054,7 +4079,7 @@ function finishTeachStroke(event){
 }
 
 function updateInkControls(){
- const hasStrokes=classroomSettings().strokes.length>0;
+ const hasStrokes=teachBoard.strokes.length>0;
  by('teachUndo').disabled=!hasStrokes;
  by('teachClear').disabled=!hasStrokes;
 }
@@ -4089,7 +4114,7 @@ function renderTeachTimer(){
 
 function renderTeachScreen(){
  if(!by('teachScreen').open)return;
- const settings=classroomSettings();
+ const settings=teachBoard;
  const textMode=settings.mode==='text';
  by('teachTextMode').setAttribute('aria-pressed',String(textMode));
  by('teachPenMode').setAttribute('aria-pressed',String(!textMode));
@@ -4103,8 +4128,9 @@ function renderTeachScreen(){
  window.refreshTeachBoardLibrary?.();
  updateInkControls();
  renderTeachTimer();
- document.querySelectorAll('[data-minutes]').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.minutes)*60===settings.duration)));
- const ids=settings.linkIds;
+ const classroom=classroomSettings();
+ document.querySelectorAll('[data-minutes]').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.minutes)*60===classroom.duration)));
+ const ids=classroom.linkIds;
  const links=syncedLinks().filter(({link})=>ids.includes(link.id)).map(({link})=>link);
  const signature=JSON.stringify(links);
  if(signature!==teachLinkSignature){
@@ -4127,6 +4153,13 @@ function updateTeach(settings){
  if(!ready)return;
  Object.assign(classroomSettings(),settings);
  persistWorkspace();
+ renderTeachScreen();
+}
+
+function updateTeachBoard(changes){
+ if(!ready)return;
+ Object.assign(teachBoard,changes);
+ if(Object.keys(changes).some(key=>key!=='mode'))scheduleTeachDraft();
  renderTeachScreen();
 }
 
@@ -4157,6 +4190,8 @@ by('teachScreen').addEventListener('cancel',event=>{
  if(closeTeachPanel())event.preventDefault();
 });
 by('teachScreen').addEventListener('close',()=>{
+ if(ready)flushTeachDraft();
+ else clearPendingTeachDraft();
  clearInterval(teachInterval);
  boardSelection=null;
  boardCaret=0;
@@ -4190,12 +4225,11 @@ document.addEventListener('fullscreenchange',()=>{
  button.title=expanded?'전체 화면 해제':'전체 화면';
  button.setAttribute('aria-label',button.title);
 });
-by('teachTextMode').onclick=()=>updateTeach({mode:'text'});
-by('teachPenMode').onclick=()=>{boardSelection=null;updateTeach({mode:'pen'})};
+by('teachTextMode').onclick=()=>updateTeachBoard({mode:'text'});
+by('teachPenMode').onclick=()=>{boardSelection=null;updateTeachBoard({mode:'pen'})};
 by('teachCanvas').onpointerdown=event=>{
- const settings=classroomSettings();
  if(!ready||teachStroke||event.button!==0)return;
- if(settings.strokes.length>=100)return alert('판서가 가득 찼습니다. 일부를 지운 후 이어서 쓰세요.');
+ if(teachBoard.strokes.length>=100)return alert('판서가 가득 찼습니다. 일부를 지운 후 이어서 쓰세요.');
  teachPointer=event.pointerId;
  teachStroke={color:teachColor,points:[teachPoint(event)]};
  event.currentTarget.setPointerCapture(event.pointerId);
@@ -4224,8 +4258,8 @@ for(const button of document.querySelectorAll('.teach-color')){
   document.querySelectorAll('.teach-color').forEach(pen=>pen.setAttribute('aria-pressed',String(pen===button)));
  };
 }
-by('teachUndo').onclick=()=>updateTeach({strokes:classroomSettings().strokes.slice(0,-1)});
-by('teachClear').onclick=()=>{if(confirm('펜으로 쓴 판서를 지울까요?'))updateTeach({strokes:[]})};
+by('teachUndo').onclick=()=>updateTeachBoard({strokes:teachBoard.strokes.slice(0,-1)});
+by('teachClear').onclick=()=>{if(confirm('펜으로 쓴 판서를 지울까요?'))updateTeachBoard({strokes:[]})};
 document.querySelectorAll('[data-minutes]').forEach(button=>{
  button.onclick=()=>{
   const duration=Number(button.dataset.minutes)*60;
@@ -4244,9 +4278,8 @@ by('teachStart').onclick=()=>{
 by('teachReset').onclick=()=>updateTeach({remaining:classroomSettings().duration,endsAt:0});
 refreshDeskFeatures();
 
-let pendingBoardSwitch=null;
-let saveThenSwitch=null;
 let savingTeachBoard=false;
+let teachDraftTimer=null;
 
 function savedTeachBoards(){
  const workspace=roomWorkspace();
@@ -4255,66 +4288,103 @@ function savedTeachBoards(){
 }
 
 function activeTeachBoard(){
- const id=classroomSettings().boardId;
- return savedTeachBoards().find(board=>board.id===id);
+ return savedTeachBoards().find(board=>board.id===teachBoard.boardId);
 }
 
-function currentTeachSnapshot(){
- const settings=classroomSettings();
+function currentTeachSnapshot(settings=teachBoard){
  return structuredClone({
-  message:settings.message,
+  message:settings.message??'',
   richText:settings.richText??null,
   format:safeTeachStyle(settings.format),
-  strokes:settings.strokes,
-  mode:settings.mode
+  strokes:settings.strokes??[],
+  mode:settings.mode==='pen'?'pen':'text'
  });
 }
 
-function hasUnsavedTeachBoard(){
- const current=classroomSettings();
- const saved=activeTeachBoard()?.snapshot;
- if(!saved)return Boolean(current.message.trim()||current.strokes.length);
+function hasUnsavedTeachBoard(current=teachBoard,saved=activeTeachBoard()?.snapshot){
+ if(!saved)return Boolean(current.message?.trim()||current.strokes?.length);
  const contents=board=>JSON.stringify([
   currentBoardRuns(board),
   safeTeachStyle(board.format),
-  board.strokes.map(stroke=>[stroke.color,stroke.points])
+  (board.strokes??[]).map(stroke=>[stroke.color,stroke.points])
  ]);
  return contents(current)!==contents(saved);
 }
 
-function applyTeachBoard(board){
- const snapshot=board?.snapshot;
- updateTeach({
-  boardId:board?.id??null,
-  message:snapshot?.message??'',
-  richText:structuredClone(snapshot?.richText??null),
-  format:safeTeachStyle(snapshot?.format),
-  strokes:structuredClone(snapshot?.strokes??[]),
-  mode:snapshot?.mode==='pen'?'pen':'text'
- });
- boardSelection=null;
- boardCaret=0;
- closeTeachPanel();
+function recoverableTeachDraft(){
+ const workspace=roomWorkspace();
+ if(Object.hasOwn(workspace,'classroomDraft'))return workspace.classroomDraft;
+ const previous=classroomSettings();
+ const archive=savedTeachBoards().find(board=>board.id===previous.boardId);
+ if(!hasUnsavedTeachBoard(previous,archive?.snapshot??null))return null;
+ return {
+  id:'legacy-board-draft',
+  boardId:archive?.id??null,
+  snapshot:currentTeachSnapshot(previous)
+ };
 }
 
-function requestTeachBoardSwitch(board){
+function clearPendingTeachDraft(){
+ clearTimeout(teachDraftTimer);
+ teachDraftTimer=null;
+}
+
+function scheduleTeachDraft(){
+ if(!ready||!by('teachScreen').open)return;
+ clearPendingTeachDraft();
+ teachDraftTimer=setTimeout(flushTeachDraft,1200);
+}
+
+function flushTeachDraft(){
+ if(teachDraftTimer===null)return;
+ clearPendingTeachDraft();
+ if(!ready||!hasUnsavedTeachBoard())return;
+ roomWorkspace().classroomDraft={
+  id:teachBoard.draftId,
+  boardId:teachBoard.boardId,
+  snapshot:currentTeachSnapshot(),
+  updatedAt:Date.now()
+ };
+ persistWorkspace();
+ refreshTeachDraftControls();
+}
+
+function startTeachWriting(snapshot=null,boardId=null,draftId=null){
  if(!ready||savingTeachBoard)return;
- if(board?.id&&board.id===classroomSettings().boardId&&!hasUnsavedTeachBoard()){
+ flushTeachDraft();
+ closeTeachPanel();
+ replaceTeachBoard(snapshot,boardId,draftId);
+ if(teachBoard.mode==='text')boardEditor.focus({preventScroll:true});
+}
+
+function openSavedTeachBoard(board){
+ if(teachBoard.boardId===board.id&&!hasUnsavedTeachBoard()){
   closeTeachPanel();
   return;
  }
- const action=()=>{
-  pendingBoardSwitch=null;
-  by('teachBoardSwitch').hidden=true;
-  applyTeachBoard(board);
- };
- if(!hasUnsavedTeachBoard()){
-  action();
+ startTeachWriting(board.snapshot,board.id);
+}
+
+function refreshTeachDraftControls(){
+ const draft=recoverableTeachDraft();
+ by('teachResumeDraft').disabled=!draft;
+ by('teachDraftHint').textContent=draft
+  ? '최근 임시글 1개'+(draft.updatedAt?' · '+teachSavedOn(draft.updatedAt):'')
+  : '아직 임시글이 없습니다.';
+}
+
+function resumeTeachDraft(){
+ if(!ready||savingTeachBoard)return;
+ flushTeachDraft();
+ const draft=recoverableTeachDraft();
+ if(!draft)return;
+ if(teachBoard.draftId===draft.id){
+  closeTeachPanel();
+  if(teachBoard.mode==='text')boardEditor.focus({preventScroll:true});
   return;
  }
- pendingBoardSwitch=action;
- by('teachBoardSwitch').hidden=false;
- by('teachSwitchCancel').focus();
+ const boardId=savedTeachBoards().some(board=>board.id===draft.boardId)?draft.boardId:null;
+ startTeachWriting(draft.snapshot,boardId,draft.id);
 }
 
 function teachSavedOn(value){
@@ -4335,10 +4405,10 @@ function renderSavedTeachBoards(){
  list.replaceChildren();
  for(const board of shown){
   const row=make('li',list,'');
-  const open=uiButton(row,'',()=>requestTeachBoardSwitch(board));
+  const open=uiButton(row,'',()=>openSavedTeachBoard(board));
   open.className='teach-open-board';
   make('strong',open,board.title);
-  make('small',open,teachSavedOn(board.updatedAt)+(board.id===classroomSettings().boardId?' · 현재 판서':''));
+  make('small',open,teachSavedOn(board.updatedAt)+(board.id===teachBoard.boardId?' · 현재 판서':''));
   const remove=uiButton(row,'삭제',()=>deleteTeachBoard(board.id));
   remove.setAttribute('aria-label',board.title+' 삭제');
  }
@@ -4346,17 +4416,13 @@ function renderSavedTeachBoards(){
 }
 
 function refreshTeachBoardLibrary(){
- const heading=by('teachHeading');
- const title=activeTeachBoard()?.title||'교실 판서';
- heading.textContent=title;
- heading.title=title;
+ refreshTeachDraftControls();
  renderSavedTeachBoards();
 }
 
-function showTeachSave(next=null){
+function showTeachSave(){
  if(!ready||savingTeachBoard)return;
  const active=activeTeachBoard();
- saveThenSwitch=next;
  by('teachSaveHeading').textContent=active?'판서 저장 · '+active.title:'판서 저장';
  by('teachDocumentTitle').value=active?.title||'';
  by('teachSaveCopy').hidden=!active;
@@ -4386,7 +4452,9 @@ async function saveTeachBoard(asCopy=false){
  const index=boards.findIndex(item=>item.id===record.id);
  if(index>=0)boards[index]=record;
  else boards.push(record);
- classroomSettings().boardId=record.id;
+ teachBoard.boardId=record.id;
+ clearPendingTeachDraft();
+ if(recoverableTeachDraft()?.id===teachBoard.draftId)roomWorkspace().classroomDraft=null;
  savingTeachBoard=true;
  const saveMessage=by('teachSaveMessage');
  by('teachSaveSubmit').disabled=true;
@@ -4394,11 +4462,8 @@ async function saveTeachBoard(asCopy=false){
  saveMessage.textContent='Supabase에 저장 중…';
  try{
   await sbSet('kk_room_1',classData);
-  const next=saveThenSwitch;
-  saveThenSwitch=null;
   refreshTeachBoardLibrary();
-  if(next)next();
-  else if(!by('teachSavePanel').hidden)closeTeachPanel();
+  if(!by('teachSavePanel').hidden)closeTeachPanel();
  }catch{
   saveMessage.textContent='서버 저장 대기 중입니다. 연결이나 동기화 상태를 확인하세요.';
  }finally{
@@ -4413,7 +4478,7 @@ function deleteTeachBoard(id){
  const board=savedTeachBoards().find(item=>item.id===id);
  if(!board||!confirm('“'+board.title+'” 판서를 목록에서 삭제할까요?'))return;
  roomWorkspace().boards=savedTeachBoards().filter(item=>item.id!==id);
- if(classroomSettings().boardId===id)classroomSettings().boardId=null;
+ if(teachBoard.boardId===id)teachBoard.boardId=null;
  persistWorkspace();
  refreshTeachBoardLibrary();
 }
@@ -4421,7 +4486,7 @@ function deleteTeachBoard(id){
 function prepareTeachPrint(){
  if(!ready||!by('teachScreen').open)return;
  const print=by('teachPrintPage');
- const settings=classroomSettings();
+ const settings=teachBoard;
  const format=safeTeachStyle(settings.format);
  print.replaceChildren();
  const active=activeTeachBoard();
@@ -4456,10 +4521,10 @@ by('teachBoardsToggle').onclick=()=>{
   closeTeachPanel();
   return;
  }
- pendingBoardSwitch=null;
- by('teachBoardSwitch').hidden=true;
+ flushTeachDraft();
  by('teachBoardSearch').value='';
  setTeachPanel('teachBoardsPanel');
+ refreshTeachDraftControls();
  renderSavedTeachBoards();
 };
 by('teachSaveToggle').onclick=()=>{
@@ -4467,14 +4532,9 @@ by('teachSaveToggle').onclick=()=>{
  else closeTeachPanel();
 };
 by('teachBoardSearch').oninput=renderSavedTeachBoards;
-by('teachNewBoard').onclick=()=>requestTeachBoardSwitch(null);
-by('teachSwitchCancel').onclick=()=>{
- pendingBoardSwitch=null;
- by('teachBoardSwitch').hidden=true;
- by('teachNewBoard').focus();
-};
-by('teachSwitchDiscard').onclick=()=>pendingBoardSwitch?.();
-by('teachSwitchSave').onclick=()=>{if(pendingBoardSwitch)showTeachSave(pendingBoardSwitch)};
+by('teachNewBoard').onclick=()=>startTeachWriting();
+by('teachNewWriting').onclick=()=>startTeachWriting();
+by('teachResumeDraft').onclick=resumeTeachDraft;
 by('teachSaveForm').onsubmit=event=>{
  event.preventDefault();
  saveTeachBoard();
@@ -4496,10 +4556,9 @@ by('teachMoreToggle').onclick=event=>{
 };
 by('teachScreen').addEventListener('close',()=>{
  by('teachMoreToggle').setAttribute('aria-expanded','false');
- pendingBoardSwitch=null;
- saveThenSwitch=null;
 });
 window.refreshTeachBoardLibrary=refreshTeachBoardLibrary;
+window.flushTeachDraft=flushTeachDraft;
 
 const legacyPanserStorageKey='판서_docs';
 const legacyBoardBlocks=new Set(['DIV','P','SECTION','ARTICLE','LI','BLOCKQUOTE','H1','H2','H3','H4','H5','H6','PRE']);
