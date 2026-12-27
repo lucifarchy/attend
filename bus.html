@@ -59,12 +59,19 @@ const detail=el('section',main,null,'kbCard kbRouteHero');detail.hidden=true;con
 const scheduleCard=el('section',main,null,'kbCard kbSchedule');scheduleCard.hidden=true;
 const scheduleHead=el('div',scheduleCard,null,'kbHeading');el('h3',scheduleHead,'운행 시간표');const scheduleLink=el('a',scheduleHead,'공식 시간표 ↗');scheduleLink.target='_blank';scheduleLink.rel='noopener noreferrer';
 const scheduleNotice=el('p',scheduleCard,'','kbSub');const scheduleRows=el('div',scheduleCard,null,'kbScheduleRows');
+// Jeonju official timetable integration. Never present calculated times as official.
+const jjPanel=el('section',scheduleCard,null,'kbScheduleDetails');jjPanel.hidden=true;
+const jjHeader=el('div',jjPanel,null,'kbHeading');el('h3',jjHeader,'전주시 공식 배차시간표');
+const jjFetch=btn(jjHeader,'다시 조회',()=>loadJeonjuTimetable(true));
+const jjStatus=el('p',jjPanel,'','kbSub');jjStatus.setAttribute('role','status');
+const jjResults=el('div',jjPanel,null,'kbTimeSlots');
+const jjSite=el('a',jjPanel,'공식 사이트에서 확인 ↗');jjSite.style.display='inline-block';jjSite.style.marginTop='10px';
 const scheduleDetails=el('details',scheduleCard,null,'kbScheduleDetails');const scheduleToggle=el('summary',scheduleDetails,'배차간격 기준 참고 출발시각 보기');const scheduleDay=el('select',scheduleDetails);scheduleDay.setAttribute('aria-label','배차간격 종류');const scheduleSlots=el('div',scheduleDetails,null,'kbTimeSlots');
 const grid=el('div',main,null,'kbGrid');grid.hidden=true;const stopsCard=el('section',grid,null,'kbCard kbStopsCard');const stopHead=el('div',stopsCard,null,'kbHeading');el('h3',stopHead,'경유 정류장');const vehicleCount=el('span',stopHead,'','kbBadge');const filter=el('input',stopsCard,null,'kbFull');filter.placeholder='노선 내 정류장 찾기';filter.setAttribute('aria-label','노선 내 정류장 찾기');const stopList=el('div',stopsCard,null,'kbScroll');stopList.style.marginTop='8px';
 const right=el('div',grid,null,'kbRight');const etaCard=el('section',right,null,'kbCard kbEtaCard');const etaHead=el('div',etaCard,null,'kbHeading');el('h3',etaHead,'도착 예정');const pinStop=btn(etaHead,'☆ 고정',()=>toggleFav(true));pinStop.hidden=true;const etaTitle=el('p',etaCard,'정류장을 선택하세요.','kbSub');const etaList=el('div',etaCard);
 const posCard=el('section',right,null,'kbCard kbPosCard');const posHead=el('div',posCard,null,'kbHeading');el('h3',posHead,'운행 차량');const posList=el('div',posCard,null,'kbScroll');
 const stationPanel=el('section',main,null,'kbCard');stationPanel.hidden=true;const sh=el('div',stationPanel,null,'kbHeading');el('h3',sh,'실시간 도착 예정');const stationStamp=el('span',sh,'','kbSub');const stationArrivals=el('div',stationPanel);const stationRoutesCard=el('section',main,null,'kbCard');stationRoutesCard.hidden=true;const srh=el('div',stationRoutesCard,null,'kbHeading');el('h3',srh,'정차 노선 · 시간표');const stationRoutes=el('div',stationRoutesCard);
-el('p',main,'공식 데이터: 국토교통부 TAGO · 서울특별시. 도착예정은 실제와 다를 수 있으며, 조회 시각은 수신 시각입니다. 일부 지역은 제공 범위가 다릅니다. 화면을 닫으면 자동 갱신을 중지합니다.','kbSub kbFooter');
+el('p',main,'공식 데이터: 국토교통부 TAGO · 서울특별시 · 전주시(상세 시간표). 도착예정은 실제와 다를 수 있으며, 조회 시각은 수신 시각입니다. 일부 지역은 제공 범위가 다릅니다. 화면을 닫으면 자동 갱신을 중지합니다.','kbSub kbFooter');
 let returnStation=null;
 let mode='route',cities=[],selected=null,station=null,stops=[],positions=[],stop=null,etaText='',gen=0,arrGen=0,loading=false,timer=null,last=0,favBusy=false;
 const sourceLinks=[[/서울/,'https://topis.seoul.go.kr/map/openBusMap.do'],[/전주|완주/,'https://its.jeonju.go.kr/its/bus1.view'],[/부산/,'https://bus.busan.go.kr/'],[/대구/,'https://businfo.daegu.go.kr/'],[/인천/,'https://bus.incheon.go.kr/bis/main.view'],[/대전/,'https://traffic.daejeon.go.kr/bus/busInfo'],[/광주광역|광주광역시/,'https://bus.gwangju.go.kr/'],[/울산/,'https://its.ulsan.kr/'],[/세종/,'https://bis.sejong.go.kr/'],[/제주|서귀포/,'https://bus.jeju.go.kr/'],[/경기|수원|성남|고양|용인|부천|안산|안양|남양주|화성|평택|의정부|파주|시흥|김포|광명|광주시|군포|하남|오산|양주|이천|구리|안성|포천|의왕|여주|동두천|과천|가평|양평|연천/,'https://www.gbis.go.kr/gbis2014/schBus.action']];
@@ -127,7 +134,7 @@ async function loadCities(){
  try{const j=await apiBus({op:'cities'});if(!d.open)return;cities=[...j.rows].sort((a,b)=>a.name.localeCompare(b.name,'ko'));cityOptions();if(!selected&&!station)message('지역을 선택하고 검색하세요.')}
  catch(e){if(d.open&&!cities.length){cities=[{id:'seoul',name:'서울특별시'}];cityOptions();message(e.message)}}
 }
-function clearSelection(){returnStation=null;backToStation.hidden=true;selected=station=stop=null;stops=[];positions=[];etaText='';gen++;arrGen++;detail.hidden=grid.hidden=stationPanel.hidden=stationRoutesCard.hidden=scheduleCard.hidden=true;scheduleDetails.open=false;for(const p of [etaList,posList,stopList,stationArrivals,stationRoutes])p.replaceChildren();last=0;search.disabled=false;}
+function clearSelection(){returnStation=null;backToStation.hidden=true;selected=station=stop=null;stops=[];positions=[];etaText='';gen++;arrGen++;detail.hidden=grid.hidden=stationPanel.hidden=stationRoutesCard.hidden=scheduleCard.hidden=true;scheduleDetails.open=false;jjToken++;jjKey='';jjPanel.hidden=true;jjFetch.disabled=false;jjResults.replaceChildren();for(const p of [etaList,posList,stopList,stationArrivals,stationRoutes])p.replaceChildren();last=0;search.disabled=false;}
 function setMode(next,clear=true){mode=next;routeMode.setAttribute('aria-pressed',String(mode==='route'));stationMode.setAttribute('aria-pressed',String(mode==='station'));queryInput.previousElementSibling.textContent=mode==='route'?'노선 번호':'정류장 이름 또는 번호';queryInput.placeholder=mode==='route'?'예: 2002':'예: 전주역, 36338';if(clear){clearSelection();results.hidden=true;queryInput.value='';message('지역을 선택하고 검색하세요.');if(!cities.length)loadCities()}}
 function favorites(){return Array.isArray(data.busFavorites)?data.busFavorites.filter(x=>x&&typeof x.city==='string'&&(typeof x.route?.id==='string'||(x.kind==='station'&&typeof x.stop?.id==='string'))):[]}
 function favKey(f){return [f.kind==='station'?'station':'route',f.city,f.route?.id||'',f.stop?.id||'',f.stop?.order||''].join('|')}
@@ -170,7 +177,7 @@ function configureOfficialLink(link,name,route,label){
  // Keep the native anchor action for reliable new tabs on mobile and desktop.
  link.onclick=number?()=>copyOfficialNumber(number):null;
 }
-function renderOfficial(name){official.replaceChildren();const href=officialDestination(name);const a=el('a',official);configureOfficialLink(a,name,selected?.route,href?'지역 공식 버스정보·시간표 ↗':'광역 공식 버스정보 ↗')}
+function renderOfficial(name){official.replaceChildren();const href=officialDestination(name);const a=el('a',official);configureOfficialLink(a,name,selected?.route,href?'지역 공식 버스정보·시간표 ↗':'광역 공식 버스정보 ↗');if(jeonjuStdId(selected?.city,selected?.route?.id))bindJeonjuLink(a);}
 // The providers supply first/last and interval, not a nationwide actual departure list.
 function timeMinutes(v){const t=formatTime(v).match(/^(\d{1,2}):(\d{2})$/);if(!t)return null;const h=Number(t[1]),m=Number(t[2]);return h<=47&&m<60?h*60+m:null}
 function intervalMinutes(v){const m=String(v??'').trim().match(/^(\d{1,3})(?:\s*분)?$/);const n=m?Number(m[1]):0;return n>0&&n<=240?n:null}
@@ -193,6 +200,57 @@ setInterval(updatePastDepartureChips,15000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)updatePastDepartureChips()});
 scheduleDetails.addEventListener('toggle',()=>{if(scheduleDetails.open)updatePastDepartureChips()});
 let scheduleData=null;
+let jjToken=0,jjKey='';
+function jeonjuStdId(city,id){
+ if(String(city)!=='35010')return null;
+ const m=String(id??'').match(/^(?:JUB)?(305\d{6})$/);return m?m[1]:null;
+}
+function normalizeOfficialRows(rows){
+ if(!Array.isArray(rows))return [];
+ const result=[];
+ for(const r of rows){
+  if(!r||typeof r.day!=='string'||!Array.isArray(r.times))continue;
+  const day=r.day.trim(),direction=typeof r.direction==='string'?r.direction.trim():'';
+  if(!day||day.length>60||direction.length>100)continue;
+  const times=r.times.filter(t=>typeof t==='string'&&/^(?:[01]\d|2[0-9]):[0-5]\d$/.test(t));
+  if(times.length)result.push({day,direction,times:[...new Set(times)].sort()});
+ }
+ return result;
+}
+function bindJeonjuLink(link){
+ link.textContent='공식 시간표 확인';link.href='#';link.removeAttribute('target');
+ link.title='선택한 노선의 공식 시간표를 이 화면에서 조회';
+ link.setAttribute('aria-label','선택한 노선의 공식 시간표 조회');
+ link.onclick=e=>{e.preventDefault();loadJeonjuTimetable();jjPanel.scrollIntoView({block:'nearest',behavior:'smooth'})};
+}
+function setupJeonjuTimetable(r){
+ const id=jeonjuStdId(selected?.city,r.id),k=id?String(gen)+':'+id:'';
+ if(jjKey!==k){jjToken++;jjKey=k;jjPanel.hidden=!id;jjFetch.disabled=false;jjResults.replaceChildren();
+ if(id)jjStatus.textContent='선택한 '+officialRouteNumber(r)+'번 · '+[r.start,r.end].filter(Boolean).join(' → ')+'의 회차별 출발시각입니다. 공식 시간표 확인을 눌러 조회하세요.';}
+ if(!id)return;
+ configureOfficialLink(jjSite,selected.cityName,r,'공식 사이트에서 확인 ↗');
+ bindJeonjuLink(scheduleLink);
+}
+async function loadJeonjuTimetable(force=false){
+ const id=jeonjuStdId(selected?.city,selected?.route?.id),g=gen;
+ if(!id||jjFetch.disabled)return;
+ const token=++jjToken,route=selected.route;
+ jjFetch.disabled=true;jjResults.replaceChildren();jjStatus.textContent='전주시 공식 시간표 조회 중…';
+ try{
+  const j=await apiBus({op:'jeonjuTimetable',city:'35010',route:route.id},{force});
+  if(!current(g)||token!==jjToken)return;
+  if(j.source!=='전주시'||String(j.stdId)!==id)throw Error('공식 데이터의 노선 식별정보를 확인하지 못했습니다.');
+  const rows=normalizeOfficialRows(j.rows);
+  if(!rows.length){jjStatus.textContent='이 노선의 공식 회차별 출발시각이 제공되지 않았습니다. 아래 공식 사이트에서 확인해 주세요.';return;}
+  jjStatus.textContent='출처: 전주시 공식 노선정보 API · '+officialRouteNumber(route)+'번'+(j.queriedAt?' · '+stamp(j)+' 조회':'');
+  for(const r of rows){
+   el('h3',jjResults,[r.day,r.direction].filter(Boolean).join(' · '));
+   const grid=el('div',jjResults,null,'kbTimeGrid');for(const time of r.times){const h=Number(time.slice(0,2));const label=h>=24?String(h-24).padStart(2,'0')+time.slice(2)+' (+1일)':time;el('span',grid,label,'kbTimeChip');}
+  }
+ }catch(e){if(current(g)&&token===jjToken)jjStatus.textContent='전주시 공식 시간표 조회 실패 · '+String(e.message||'연결 오류').slice(0,160)+' · 아래 공식 사이트에서도 확인할 수 있습니다.';}
+ finally{if(current(g)&&token===jjToken)jjFetch.disabled=false;}
+}
+
 function renderSchedule(r){
  scheduleData=r;scheduleCard.hidden=false;scheduleRows.replaceChildren();scheduleDay.replaceChildren();
  const name=selected?.cityName||'',url=officialDestination(name),number=officialRouteNumber(r);
@@ -206,6 +264,8 @@ function renderSchedule(r){
  for(const [label,v] of [['기본 배차 (요일 미지정)',r.interval],['토요일 배차',r.sat],['일요일 배차',r.sun]])if(intervalMinutes(v)){const o=el('option',scheduleDay,label);o.value=String(intervalMinutes(v))}
  scheduleDetails.hidden=timeMinutes(r.first)==null||timeMinutes(r.last)==null||!scheduleDay.options.length;
  if(!scheduleDetails.hidden)renderReferenceTimes();
+ setupJeonjuTimetable(r);
+ if(jeonjuStdId(selected?.city,r.id))scheduleNotice.textContent='첫차·막차·배차간격은 국토교통부 TAGO 제공 정보입니다. 실제 회차별 출발시각은 전주시 공식 시간표 확인 버튼으로 조회합니다. 배차간격 기준 계산표와 구분됩니다.';
 }
 function renderReferenceTimes(){scheduleSlots.replaceChildren();if(!scheduleData)return;let a=timeMinutes(scheduleData.first),b=timeMinutes(scheduleData.last),n=intervalMinutes(scheduleDay.value);if(a==null||b==null||!n)return;if(b<a)b+=1440;if(b-a>1440)return;
  el('p',scheduleSlots,'참고용 계산표 — 실제 시간표가 아닙니다. 기점 첫차에서 일정한 간격으로 계산했습니다. 요일별 첫·막차, 교통상황, 감회운행, 중간 정류장 도착시각은 반영하지 않습니다.','kbWarning');
