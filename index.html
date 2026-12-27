@@ -554,44 +554,80 @@ body:has(#lockScreen[style*="display:flex"]) #desk{visibility:hidden}
 #teachLinkChoices label span{display:grid}
 #teachLinkChoices input{accent-color:#4757cc;width:18px;height:18px;flex:none}
 body:has(#teachScreen[open]) #desk{visibility:hidden}
-#teachScreen[open]{inset:0!important;transform:none!important;margin:0;width:100%!important;height:100dvh;max-height:none;max-width:none;border-radius:0;padding:clamp(12px,3vw,44px)!important;background:#edf4ef;color:#17322b;overflow:auto}
-#teachScreen::backdrop{background:#edf4ef}
-#teachPresentation:fullscreen{background:#edf4ef;padding:clamp(12px,3vw,44px);width:100%;height:100%;overflow:auto}
-.teach-head{width:100%;min-height:60px;height:auto;justify-content:space-between;border-color:#cee0d7;padding-bottom:12px;margin-bottom:18px}
-.teach-head>div:last-child{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:6px}
-.teach-head h2{font-size:clamp(20px,3vw,36px);line-height:1.15}
-#teachDate,#teachSync{font-size:13px;color:#3e6257}
-#teachSync[data-error=true]{color:#9d3932}
-.teach-layout{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(235px,1fr);gap:clamp(12px,2vw,24px)}
-.teach-side{display:grid;gap:14px;align-content:start}
-.teach-card{background:#fff;border:1px solid #d6e8df;border-radius:16px;padding:clamp(12px,2vw,23px);min-width:0}
-.teach-card h3{font-size:clamp(18px,2vw,27px);line-height:1.3}
-.teach-board{min-height:340px}
-#teachMessage{display:block;width:100%;min-height:clamp(250px,52dvh,700px);margin-top:12px;padding:18px;background:#fbfcfa;border:1px solid #dfe9e1;border-radius:12px;resize:vertical;font-family:inherit;font-size:clamp(22px,3.7vw,54px);font-weight:700;line-height:1.45;color:#17322b}
-#teachMessage[hidden]{display:none}
-#teachMessage::placeholder{color:#5f746c;font-weight:500}
-.teach-inkbar,.teach-timer-controls{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:10px}
-#teachCanvas{display:block;width:100%;aspect-ratio:16/10;margin-top:10px;border:1px solid #dfe9e1;border-radius:11px;background:#fcfdfb;touch-action:none;cursor:crosshair}
-#teachScreen .teach-color{min-height:26px;width:26px;padding:0;border-radius:50%;background:var(--pen)}
-#teachScreen .teach-color[aria-pressed=true]{outline:2px solid #4b6157;outline-offset:2px}
-#teachTime{font:700 clamp(44px,8vw,118px)/1.15 system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.065em;color:#173e34;margin:10px 0}
+#teachScreen[open]{inset:0!important;transform:none!important;margin:0;width:100%!important;height:100dvh;max-height:none;max-width:none;border-radius:0;padding:0!important;background:#fff;color:#17213a;overflow:hidden}
+#teachScreen::backdrop{background:#fff}
+#teachPresentation{display:grid;grid-template-rows:auto minmax(0,1fr);height:100%;min-height:0;overflow:hidden}
+#teachPresentation:fullscreen{width:100%;height:100%;background:#fff}
+.teach-toolbar{position:relative;z-index:2;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;height:auto;min-height:50px;padding:6px 12px;background:#f7f8fc;border-bottom:1px solid #dbe1ed;box-shadow:0 1px 2px #243a6410}
+.teach-main-tools,.teach-style-tools,.teach-tool-row,.teach-actions,.teach-stepper,.teach-field{display:flex;align-items:center;gap:6px;white-space:nowrap;min-width:0}
+.teach-tool-row{flex:none}
+.teach-main-tools h2{margin:0 4px 0 0;font-size:15px;font-weight:800;color:#24354f;letter-spacing:-.03em}
+.teach-main-tools .teach-mode{flex:none;flex-wrap:nowrap;gap:2px;padding:2px;background:#e8ecf7;border-radius:9px}
+.teach-style-tools{overflow-x:auto;scrollbar-width:thin;overscroll-behavior-x:contain;padding:2px 1px}
+#teachScreen .teach-toolbar button{min-height:32px;padding:4px 8px;line-height:1.25;font-size:13px;white-space:nowrap;background:#fff}
+#teachScreen .teach-mode button{border:0;background:transparent;padding-inline:8px}
+#teachScreen .teach-mode button[aria-pressed=true]{background:#fff!important;color:#2d438f!important;box-shadow:0 1px 2px #25355c1a}
+#teachScreen .teach-toolbar #teachClose{background:#e9eefb;color:#263a80;border-color:#d6dff5}
+#teachScreen .teach-stepper{gap:0}
+#teachScreen .teach-stepper button:first-child{border-radius:7px 0 0 7px}
+#teachScreen .teach-stepper button:last-child{border-radius:0 7px 7px 0}
+.teach-field{font-size:12px;font-weight:650;color:#4d5a73}
+.teach-field select,#teachSize,.teach-field input[type=color]{height:32px;border:1px solid #dce3ee;border-radius:7px;background:#fff;color:#182744;font-family:inherit;font-size:13px;font-weight:600;line-height:1.2}
+.teach-field select{padding:0 5px}
+#teachSize{width:42px;padding:4px 1px;border-radius:0;border-inline:0;text-align:center;appearance:textfield}
+#teachSize::-webkit-inner-spin-button,#teachSize::-webkit-outer-spin-button{appearance:none;margin:0}
+.teach-field input[type=color]{width:27px;padding:2px;cursor:pointer}
+.teach-field input[type=color]::-webkit-color-swatch{border:1px solid #d6deee;border-radius:3px}
+#teachBold[aria-pressed=true],#teachScreen .teach-actions button[aria-expanded=true]{background:#e7edff;color:#2c4291;border-color:#becdf6}
+#teachScreen #teachSync{min-width:0;padding-inline:3px;color:#56637f;font-size:11px;background:transparent;border-color:transparent}
+#teachScreen #teachSync[data-error=true]{color:#912e3a}
+#teachTimeChip{color:#2e469b;font-variant-numeric:tabular-nums;margin-left:4px}
+#teachTimeChip[data-ended=true]{color:#a34822}
+.teach-stage{position:relative;min-width:0;min-height:0;background:var(--board-bg,#fff);overflow:hidden}
+#teachMessage,#teachInk,#teachCanvas{width:100%;height:100%;margin:0;border:0;border-radius:0}
+#teachMessage{display:block;padding:clamp(14px,2vw,38px);resize:none;background:transparent;color:var(--board-ink,#141c2c);font-family:var(--board-font,system-ui,sans-serif);font-size:var(--board-size,48px);font-weight:var(--board-weight,700);line-height:1.44;letter-spacing:-.027em;text-align:var(--board-align,left);outline:0;overscroll-behavior:contain;box-shadow:none}
+#teachMessage::placeholder{color:#687389;font-size:.72em;font-weight:500}
+#teachMessage:focus-visible{box-shadow:inset 0 0 0 1px #6993d466}
+#teachCanvas{display:block;background:transparent;touch-action:none;cursor:crosshair}
+#teachScreen [hidden]{display:none!important}
+#teachScreen .teach-toolbar .teach-color{min-height:24px;width:24px;padding:0;border-radius:50%;background:var(--pen)}
+#teachScreen .teach-toolbar .teach-color[aria-pressed=true]{outline:2px solid #667bac;outline-offset:1px}
+#teachScreen button:disabled{opacity:.45;cursor:default}
+.teach-popover{position:absolute;z-index:1;inset:10px 12px auto auto;width:min(320px,calc(100% - 24px));max-height:calc(100% - 20px);overflow:auto;padding:16px;background:#fff;color:#1d2a45;border:1px solid #dbe1ed;border-radius:14px;box-shadow:0 14px 38px #1e284324}
+.teach-popover .feature-head{align-items:center}
+.teach-popover .feature-head button{min-height:29px;padding:3px 7px;font-size:12px}
+.teach-timer-controls{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:10px}
+#teachTime{font:700 64px/1.15 system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.055em;color:#1f3561;margin:7px 0 12px}
 #teachTime[data-ended=true]{color:#9d3932}
 #teachLinks{display:grid;gap:6px;margin-top:9px}
-#teachLinks a{display:block;padding:10px 12px;color:#245547;background:#eff7f0;border:1px solid #d9e9dc;border-radius:10px;font-size:clamp(15px,1.7vw,22px);font-weight:700;text-decoration:none;overflow-wrap:anywhere}
+#teachLinks a{display:block;padding:9px 11px;color:#2c438a;background:#f0f4ff;border:1px solid #e0e8fc;border-radius:8px;font-size:15px;font-weight:700;text-decoration:none;overflow-wrap:anywhere}
+@media(max-width:1140px){
+ .teach-toolbar{grid-template-columns:1fr auto;gap:4px 8px;padding:4px 9px}
+ .teach-style-tools{grid-column:1/-1;grid-row:2;padding:3px 1px}
+ .teach-actions{grid-column:2;grid-row:1}
+}
+@media(max-width:620px){
+ .teach-toolbar{gap:3px;padding:4px 6px}
+ .teach-main-tools h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .teach-actions{gap:3px}
+ #teachScreen .teach-toolbar button{font-size:12px;padding:4px 6px}
+ #teachScreen .teach-mode button{padding-inline:5px}
+ .teach-full-detail{display:none}
+ #teachScreen #teachSync:not([data-error=true]){display:none}
+ #teachScreen #teachSync[data-error=true]{position:absolute;top:100%;right:8px;background:#fff;border:1px solid #f2ced4}
+ #teachTimerToggle[data-has-time=true] .teach-timer-label{display:none}
+ #teachTimeChip{margin-left:0}
+ #teachMessage{font-size:max(18px,calc(var(--board-size,48px) * .68))}
+}
 #libLine{flex-wrap:wrap}#legacyPins{margin-left:auto}
 @media(max-width:860px){
 #dayActions{grid-template-columns:1fr;gap:10px;margin-top:12px}
 #todayTasks,#classroomEntry{padding:13px;border-radius:14px}
 #classroomEntry{flex-direction:row;justify-content:flex-start;align-items:center}
 .classroomIllustration{width:64px;height:46px;flex:none}.entryBoard{inset:0 8px 0 0}.entryTimer{width:25px;height:25px}
-.teach-layout{grid-template-columns:1fr}.teach-board{min-height:0}
-.teach-side{grid-template-columns:1fr 1fr}
 }
 @media(max-width:520px){
-#todayTasks button,#classroomEntry button,#teachScreen button{padding:6px 9px}
-#teachScreen[open]{padding:10px!important}
-.teach-side{grid-template-columns:1fr}
-#teachSync{flex-basis:100%;text-align:right}
+#todayTasks button,#classroomEntry button{padding:6px 9px}
 }
 </style></head>
 <body><dialog id="rDialog"></dialog>
@@ -767,41 +803,62 @@ body:has(#teachScreen[open]) #desk{visibility:hidden}
 </dialog>
 <dialog id="teachScreen" data-live-sync aria-labelledby="teachHeading">
  <div id="teachPresentation">
-  <header class="teach-head">
-    <div><h2 id="teachHeading">교실 화면</h2><span id="teachDate"></span></div>
-    <div><span id="teachSync" role="status"></span><button id="teachFull">전체 화면</button><button id="teachClose">나가기</button></div>
-  </header>
-  <div class="teach-layout">
-    <section class="teach-card teach-board">
-      <div class="feature-head">
-        <h3>판서</h3>
-        <div class="feature-switch"><button id="teachTextMode" aria-pressed="true">글쓰기</button><button id="teachPenMode" aria-pressed="false">펜</button></div>
-      </div>
-      <textarea id="teachMessage" aria-label="칠판 내용" maxlength="1600" placeholder="수업 내용이나 안내를 입력하세요."></textarea>
-      <div id="teachInk" hidden>
-        <div class="teach-inkbar">
-          <span>색상</span>
-          <button class="teach-color" data-color="#182e2b" aria-label="검정 펜" aria-pressed="true"></button>
-          <button class="teach-color" data-color="#2759b1" aria-label="파랑 펜" aria-pressed="false"></button>
-          <button class="teach-color" data-color="#c5374b" aria-label="빨강 펜" aria-pressed="false"></button>
-          <button id="teachUndo">되돌리기</button><button id="teachClear">지우기</button>
-        </div>
-        <canvas id="teachCanvas" aria-label="펜으로 쓰는 판서 화면"></canvas>
-      </div>
-    </section>
-    <div class="teach-side">
-      <section class="teach-card teach-clock">
-        <h3>타이머</h3>
-        <div id="teachTime" role="timer" aria-live="off">05:00</div>
-        <div class="feature-switch teach-presets">
-          <button data-minutes="1">1분</button><button data-minutes="3">3분</button><button data-minutes="5">5분</button><button data-minutes="10">10분</button>
-        </div>
-        <div class="teach-timer-controls"><button id="teachStart" class="primary">시작</button><button id="teachReset">초기화</button></div>
-      </section>
-      <section class="teach-card teach-materials">
-        <h3>수업 자료</h3><div id="teachLinks"></div>
-      </section>
+  <header class="teach-toolbar">
+   <div class="teach-main-tools">
+    <h2 id="teachHeading">교실 판서</h2>
+    <div class="feature-switch teach-mode" aria-label="판서 모드">
+     <button id="teachTextMode" aria-pressed="true">글쓰기</button>
+     <button id="teachPenMode" aria-pressed="false">펜</button>
     </div>
+   </div>
+   <div class="teach-style-tools">
+    <div id="teachTypeTools" class="teach-tool-row" role="group" aria-label="글쓰기 서식">
+     <label class="teach-field">글꼴 <select id="teachFont">
+      <option value="sans">고딕</option><option value="serif">명조</option><option value="mono">고정폭</option>
+     </select></label>
+     <div class="teach-stepper" aria-label="글자 크기">
+      <button id="teachSizeDown" aria-label="글자 크기 줄이기" title="글자 크기 줄이기">−</button>
+      <input id="teachSize" type="number" inputmode="numeric" min="18" max="120" step="1" value="48" aria-label="글자 크기">
+      <button id="teachSizeUp" aria-label="글자 크기 키우기" title="글자 크기 키우기">＋</button>
+     </div>
+     <button id="teachBold" aria-label="굵게" aria-pressed="true" title="굵게">B</button>
+     <label class="teach-field">글자색 <input id="teachTextColor" type="color" value="#141c2c"></label>
+     <label class="teach-field">정렬 <select id="teachAlign">
+      <option value="left">왼쪽</option><option value="center">가운데</option><option value="right">오른쪽</option>
+     </select></label>
+    </div>
+    <div id="teachInkTools" class="teach-tool-row" role="group" aria-label="펜 도구" hidden>
+     <span class="teach-field">펜 색</span>
+     <button class="teach-color" data-color="#182e2b" aria-label="검정 펜" title="검정 펜" aria-pressed="true"></button>
+     <button class="teach-color" data-color="#2759b1" aria-label="파랑 펜" title="파랑 펜" aria-pressed="false"></button>
+     <button class="teach-color" data-color="#c5374b" aria-label="빨강 펜" title="빨강 펜" aria-pressed="false"></button>
+     <button id="teachUndo">되돌리기</button><button id="teachClear">지우기</button>
+    </div>
+    <label class="teach-field teach-board-color">배경색 <input id="teachBoardColor" type="color" value="#ffffff"></label>
+   </div>
+   <div class="teach-actions">
+    <button id="teachSync" title="지금 동기화" aria-label="지금 동기화"></button>
+    <button id="teachTimerToggle" aria-expanded="false" aria-controls="teachClockPanel"><span class="teach-timer-label">타이머</span><span id="teachTimeChip" hidden></span></button>
+    <button id="teachMaterialsToggle" aria-expanded="false" aria-controls="teachMaterialsPanel">자료</button>
+    <button id="teachFull" title="전체 화면" aria-label="전체 화면"><span>전체</span><span class="teach-full-detail"> 화면</span></button>
+    <button id="teachClose">나가기</button>
+   </div>
+  </header>
+  <div class="teach-stage">
+   <textarea id="teachMessage" aria-label="칠판 내용" maxlength="1600" placeholder="칠판에 내용을 입력하세요." spellcheck="false"></textarea>
+   <div id="teachInk" hidden><canvas id="teachCanvas" aria-label="펜으로 쓰는 판서 화면"></canvas></div>
+   <section id="teachClockPanel" class="teach-popover" aria-labelledby="teachClockHeading" hidden>
+    <div class="feature-head"><h3 id="teachClockHeading">타이머</h3><button type="button" data-close-teach-panel>닫기</button></div>
+    <div id="teachTime" role="timer" aria-live="off">05:00</div>
+    <div class="feature-switch teach-presets">
+     <button data-minutes="1">1분</button><button data-minutes="3">3분</button><button data-minutes="5">5분</button><button data-minutes="10">10분</button>
+    </div>
+    <div class="teach-timer-controls"><button id="teachStart" class="primary">시작</button><button id="teachReset">초기화</button></div>
+   </section>
+   <section id="teachMaterialsPanel" class="teach-popover" aria-labelledby="teachLinksHeading" hidden>
+    <div class="feature-head"><h3 id="teachLinksHeading">수업 자료</h3><button type="button" data-close-teach-panel>닫기</button></div>
+    <div id="teachLinks"></div>
+   </section>
   </div>
  </div>
 </dialog>
@@ -2875,6 +2932,16 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 const isoDay=/^\d{4}-\d{2}-\d{2}$/;
 const classroomColors=['#182e2b','#2759b1','#c5374b'];
 const classroomPresets=[60,180,300,600];
+const teachFonts=new Map([
+ ['sans','system-ui, "Malgun Gothic", sans-serif'],
+ ['serif','"Nanum Myeongjo", Batang, Georgia, serif'],
+ ['mono','"D2Coding", "Malgun Gothic", monospace']
+]);
+const teachDefaultStyle={font:'sans',size:48,bold:true,ink:'#141c2c',background:'#ffffff',align:'left'};
+const teachPanels=[
+ {button:'teachTimerToggle',panel:'teachClockPanel'},
+ {button:'teachMaterialsToggle',panel:'teachMaterialsPanel'}
+];
 const historyKinds=['전체','출결','제출물','관찰','상담'];
 const attendanceNames={present:'출석',absent:'결석',late:'지각',early:'조퇴',miss:'결과',trip:'체험학습'};
 let taskDoneView=false,taskExpanded=false,lastTaskDate='',editingDeskTask=null;
@@ -3198,9 +3265,63 @@ function renderTeachLinkChoices(){
 
 function openTeachScreen(){
  if(!ready||by('teachScreen').open)return;
+ setTeachPanel();
  by('teachScreen').showModal();
  renderTeachScreen();
  teachInterval=setInterval(renderTeachTimer,250);
+}
+
+function setTeachPanel(openPanel){
+ for(const {button,panel} of teachPanels){
+  const shown=panel===openPanel;
+  by(panel).hidden=!shown;
+  by(button).setAttribute('aria-expanded',String(shown));
+  if(shown)by(panel).querySelector('button').focus();
+ }
+}
+
+function closeTeachPanel(){
+ const visible=teachPanels.find(({panel})=>!by(panel).hidden);
+ if(!visible)return false;
+ setTeachPanel();
+ by(visible.button).focus();
+ return true;
+}
+
+function safeTeachStyle(style){
+ const color=/^#[0-9a-f]{6}$/i;
+ const size=Number.isFinite(style?.size)?Math.round(style.size):teachDefaultStyle.size;
+ return {
+  font:teachFonts.has(style?.font)?style.font:teachDefaultStyle.font,
+  size:Math.max(18,Math.min(120,size)),
+  bold:typeof style?.bold==='boolean'?style.bold:teachDefaultStyle.bold,
+  ink:color.test(style?.ink)?style.ink:teachDefaultStyle.ink,
+  background:color.test(style?.background)?style.background:teachDefaultStyle.background,
+  align:['left','center','right'].includes(style?.align)?style.align:teachDefaultStyle.align
+ };
+}
+
+function renderTeachStyle(settings){
+ const format=safeTeachStyle(settings.format);
+ const styles=by('teachPresentation').style;
+ styles.setProperty('--board-font',teachFonts.get(format.font));
+ styles.setProperty('--board-size',format.size+'px');
+ styles.setProperty('--board-weight',format.bold?'700':'400');
+ styles.setProperty('--board-ink',format.ink);
+ styles.setProperty('--board-bg',format.background);
+ styles.setProperty('--board-align',format.align);
+ by('teachFont').value=format.font;
+ if(document.activeElement!==by('teachSize'))by('teachSize').value=format.size;
+ by('teachBold').setAttribute('aria-pressed',String(format.bold));
+ by('teachTextColor').value=format.ink;
+ by('teachBoardColor').value=format.background;
+ by('teachAlign').value=format.align;
+}
+
+function updateTeachStyle(change){
+ const format=safeTeachStyle({...classroomSettings().format,...change});
+ updateTeach({format});
+ return format;
 }
 
 function paintTeachInk(){
@@ -3270,6 +3391,15 @@ function renderTeachTimer(){
  const stamp=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
  if(time.textContent!==stamp)time.textContent=stamp;
  time.dataset.ended=String(ended);
+ const chip=by('teachTimeChip');
+ const hasTime=Boolean(settings.endsAt||seconds!==settings.duration);
+ if(chip.textContent!==stamp)chip.textContent=stamp;
+ chip.hidden=!hasTime;
+ chip.dataset.ended=String(ended);
+ const toggle=by('teachTimerToggle');
+ toggle.dataset.hasTime=String(hasTime);
+ if(hasTime)toggle.setAttribute('aria-label','타이머 '+stamp);
+ else toggle.removeAttribute('aria-label');
  const start=by('teachStart');
  const label=running?'일시정지':ended?'다시 시작':'시작';
  if(start.textContent!==label)start.textContent=label;
@@ -3279,9 +3409,11 @@ function renderTeachScreen(){
  if(!by('teachScreen').open)return;
  const settings=classroomSettings();
  const textMode=settings.mode==='text';
- by('teachDate').textContent=new Date().toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'long'});
  by('teachTextMode').setAttribute('aria-pressed',String(textMode));
  by('teachPenMode').setAttribute('aria-pressed',String(!textMode));
+ by('teachTypeTools').hidden=!textMode;
+ by('teachInkTools').hidden=textMode;
+ renderTeachStyle(settings);
  const message=by('teachMessage');
  message.hidden=!textMode;
  if(message.value!==settings.message)message.value=settings.message;
@@ -3339,6 +3471,9 @@ by('teachSaveMaterials').onclick=()=>{
  by('teachMaterials').close();
 };
 by('teachScreen').onclick=null;
+by('teachScreen').addEventListener('cancel',event=>{
+ if(closeTeachPanel())event.preventDefault();
+});
 by('teachScreen').addEventListener('close',()=>{
  clearInterval(teachInterval);
  teachStroke=null;
@@ -3346,16 +3481,45 @@ by('teachScreen').addEventListener('close',()=>{
  if(document.fullscreenElement===by('teachPresentation'))document.exitFullscreen().catch(()=>{});
 });
 by('teachClose').onclick=()=>by('teachScreen').close();
+by('teachSync').onclick=()=>{
+ const conflict=by('teachSync').textContent.startsWith('저장 충돌');
+ if(conflict)by('teachScreen').close();
+ else syncLoad();
+};
+for(const {button,panel} of teachPanels){
+ by(button).onclick=()=>{
+  if(by(panel).hidden)setTeachPanel(panel);
+  else closeTeachPanel();
+ };
+ by(panel).querySelector('[data-close-teach-panel]').onclick=closeTeachPanel;
+}
 by('teachFull').hidden=!document.fullscreenEnabled;
 by('teachFull').onclick=()=>{
  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
  else by('teachPresentation').requestFullscreen().catch(()=>{});
 };
 document.addEventListener('fullscreenchange',()=>{
- by('teachFull').textContent=document.fullscreenElement?'전체 화면 해제':'전체 화면';
+ const button=by('teachFull');
+ const expanded=document.fullscreenElement===by('teachPresentation');
+ button.firstElementChild.textContent=expanded?'축소':'전체';
+ button.lastElementChild.textContent=expanded?'':' 화면';
+ button.title=expanded?'전체 화면 해제':'전체 화면';
+ button.setAttribute('aria-label',button.title);
 });
 by('teachTextMode').onclick=()=>updateTeach({mode:'text'});
 by('teachPenMode').onclick=()=>updateTeach({mode:'pen'});
+for(const [id,key] of [['teachFont','font'],['teachTextColor','ink'],['teachBoardColor','background'],['teachAlign','align']]){
+ by(id).onchange=event=>updateTeachStyle({[key]:event.target.value});
+}
+by('teachBold').onclick=()=>updateTeachStyle({bold:!safeTeachStyle(classroomSettings().format).bold});
+by('teachSize').onchange=event=>{
+ event.target.value=updateTeachStyle({size:event.target.valueAsNumber}).size;
+};
+by('teachSize').onkeydown=event=>{
+ if(event.key==='Enter')event.target.blur();
+};
+by('teachSizeDown').onclick=()=>updateTeachStyle({size:safeTeachStyle(classroomSettings().format).size-4});
+by('teachSizeUp').onclick=()=>updateTeachStyle({size:safeTeachStyle(classroomSettings().format).size+4});
 by('teachMessage').oninput=()=>{
  if(!ready)return;
  classroomSettings().message=by('teachMessage').value;
