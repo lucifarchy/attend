@@ -1,5 +1,6 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#12695d"><title>전국 버스 조회 | 낄코월드</title><style>
-#kkBusDialog .kbScheduleRows{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:14px 0}#kkBusDialog .kbScheduleCell{border:1px solid #dce9e5;background:#f4f9f7;border-radius:12px;padding:15px;display:grid;gap:7px}#kkBusDialog .kbScheduleCell small{color:#536a70;font-size:13px}#kkBusDialog .kbScheduleCell strong{font-size:22px;line-height:1.25;font-variant-numeric:tabular-nums}#kkBusDialog .kbScheduleDetails{margin-top:10px;padding:12px 15px;border-radius:12px;border:1px solid #d9e3e0;background:#fbfdfc}#kkBusDialog .kbScheduleDetails summary{cursor:pointer;font-weight:700;color:#12695d}#kkBusDialog .kbScheduleDetails select{margin:12px 0;width:100%}#kkBusDialog .kbWarning{color:#795a18;font-size:13px;padding:10px 0}#kkBusDialog .kbTimeGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:7px;margin:10px 0}#kkBusDialog .kbTimeChip{background:#eaf3ef;border-radius:8px;padding:9px 6px;text-align:center;font-variant-numeric:tabular-nums;font-weight:700}#kkBusDialog .kbTimeChip{position:relative;overflow:hidden;transition:opacity .2s ease}#kkBusDialog .kbTimeChip.kbPastDeparture{opacity:.65;background:#e8ecea;color:#53615f}#kkBusDialog .kbTimeChip.kbPastDeparture::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to bottom right,transparent calc(50% - .65px),rgba(68,85,80,.55) 50%,transparent calc(50% + .65px))}#kkBusDialog .kbTimeLegend{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0!important}#kkBusDialog .kbTimeLegend .kbTimeChip{display:inline-block;min-width:52px;padding:4px 8px;font-size:12px}#kkBusDialog .kbArrivalItem{display:grid!important;grid-template-columns:minmax(100px,.6fr) minmax(0,1.5fr) auto;align-items:center;gap:16px;padding:16px!important;border-bottom:1px solid #e3ece8}#kkBusDialog .kbArrivalItem .kbResultText strong{font-size:25px}#kkBusDialog .kbArrivalTimes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#kkBusDialog .kbArrivalTime{background:#eaf5ef;border-radius:12px;padding:11px;display:grid;gap:3px}#kkBusDialog .kbArrivalTime .kbETA{font-size:clamp(19px,2vw,27px);line-height:1.3;word-break:keep-all}#kkBusDialog .kbArrivalTime .kbSub{font-size:12px}#kkBusDialog .kbArrivalAction{white-space:normal!important} @media(max-width:760px){#kkBusDialog .kbScheduleRows{grid-template-columns:repeat(2,minmax(0,1fr))}#kkBusDialog .kbScheduleCell{padding:11px}#kkBusDialog .kbArrivalItem{grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:13px 0!important}#kkBusDialog .kbArrivalTimes{grid-column:1/-1;grid-row:2}#kkBusDialog .kbArrivalAction{grid-column:2;grid-row:1;font-size:13px!important}#kkBusDialog .kbArrivalItem .kbResultText{grid-column:1;grid-row:1}#kkBusDialog .kbArrivalTime .kbETA{font-size:21px}} @media(max-width:350px){#kkBusDialog .kbArrivalTime{padding:8px}#kkBusDialog .kbArrivalTime .kbETA{font-size:18px}}
+#kkBusDialog .kbScheduleRows{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:14px 0}#kkBusDialog .kbScheduleCell{border:1px solid #dce9e5;background:#f4f9f7;border-radius:12px;padding:15px;display:grid;gap:7px}#kkBusDialog .kbScheduleCell small{color:#536a70;font-size:13px}#kkBusDialog .kbScheduleCell strong{font-size:22px;line-height:1.25;font-variant-numeric:tabular-nums}#kkBusDialog .kbScheduleDetails{margin-top:10px;padding:12px 15px;border-radius:12px;border:1px solid #d9e3e0;background:#fbfdfc}#kkBusDialog .kbScheduleDetails summary{cursor:pointer;font-weight:700;color:#12695d}#kkBusDialog .kbScheduleDetails select{margin:12px 0;width:100%}#kkBusDialog .kbWarning{color:#795a18;font-size:13px;padding:10px 0}#kkBusDialog .kbTimeGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:7px;margin:10px 0}#kkBusDialog .kbTimeChip{background:#eaf3ef;border-radius:8px;padding:9px 6px;text-align:center;font-variant-numeric:tabular-nums;font-weight:700}#kkBusDialog .kbTimeChip{position:relative;overflow:hidden;transition:opacity .2s ease}#kkBusDialog .kbTimeChip.kbPastDeparture{opacity:.65;background:#e8ecea;color:#53615f}#kkBusDialog .kbTimeChip.kbPastDeparture::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to bottom right,transparent calc(50% - 1px),rgba(68,85,80,.80) 50%,transparent calc(50% + 1px))}#kkBusDialog .kbTimeLegend{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0!important}#kkBusDialog .kbTimeLegend .kbTimeChip{display:inline-block;min-width:52px;padding:4px 8px;font-size:12px}#kkBusDialog .kbArrivalItem{display:grid!important;grid-template-columns:minmax(100px,.6fr) minmax(0,1.5fr) auto;align-items:center;gap:16px;padding:16px!important;border-bottom:1px solid #e3ece8}#kkBusDialog .kbArrivalItem .kbResultText strong{font-size:25px}#kkBusDialog .kbArrivalTimes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#kkBusDialog .kbArrivalTime{background:#eaf5ef;border-radius:12px;padding:11px;display:grid;gap:3px}#kkBusDialog .kbArrivalTime .kbETA{font-size:clamp(19px,2vw,27px);line-height:1.3;word-break:keep-all}#kkBusDialog .kbArrivalTime .kbSub{font-size:12px}#kkBusDialog .kbArrivalAction{white-space:normal!important} @media(max-width:760px){#kkBusDialog .kbScheduleRows{grid-template-columns:repeat(2,minmax(0,1fr))}#kkBusDialog .kbScheduleCell{padding:11px}#kkBusDialog .kbArrivalItem{grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:13px 0!important}#kkBusDialog .kbArrivalTimes{grid-column:1/-1;grid-row:2}#kkBusDialog .kbArrivalAction{grid-column:2;grid-row:1;font-size:13px!important}#kkBusDialog .kbArrivalItem .kbResultText{grid-column:1;grid-row:1}#kkBusDialog .kbArrivalTime .kbETA{font-size:21px}} @media(max-width:350px){#kkBusDialog .kbArrivalTime{padding:8px}#kkBusDialog .kbArrivalTime .kbETA{font-size:18px}}
+#kkBusDialog .kbPrecision{border-top:1px solid #dce9e5;margin-top:16px;padding-top:15px}#kkBusDialog .kbPrecisionRow{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid #e4ecea}#kkBusDialog .kbPrecisionTop{display:flex;gap:7px;align-items:center;flex-wrap:wrap}#kkBusDialog .kbPrecisionMap{font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap;color:#12695d;border:1px solid #c5ded5;border-radius:8px;padding:8px}#kkBusDialog .kbPrecisionRow p{margin:5px 0 0}
 </style></head><body>
 <div id="busToast" role="status" hidden></div><script>
 const SB_URL='https://sfzxlphbkrzwaixupriq.supabase.co';
@@ -66,19 +67,24 @@ const jjFetch=btn(jjHeader,'다시 조회',()=>loadJeonjuTimetable(true));
 const jjStatus=el('p',jjPanel,'','kbSub');jjStatus.setAttribute('role','status');
 const jjResults=el('div',jjPanel,null,'kbTimeSlots');
 const jjSite=el('a',jjPanel,'공식 사이트에서 확인 ↗');jjSite.style.display='inline-block';jjSite.style.marginTop='10px';
-const scheduleDetails=el('details',scheduleCard,null,'kbScheduleDetails');const scheduleToggle=el('summary',scheduleDetails,'배차간격 기준 참고 출발시각 보기');const scheduleDay=el('select',scheduleDetails);scheduleDay.setAttribute('aria-label','배차간격 종류');const scheduleSlots=el('div',scheduleDetails,null,'kbTimeSlots');
 const grid=el('div',main,null,'kbGrid');grid.hidden=true;const stopsCard=el('section',grid,null,'kbCard kbStopsCard');const stopHead=el('div',stopsCard,null,'kbHeading');el('h3',stopHead,'경유 정류장');const vehicleCount=el('span',stopHead,'','kbBadge');const filter=el('input',stopsCard,null,'kbFull');filter.placeholder='노선 내 정류장 찾기';filter.setAttribute('aria-label','노선 내 정류장 찾기');const stopList=el('div',stopsCard,null,'kbScroll');stopList.style.marginTop='8px';
 const right=el('div',grid,null,'kbRight');const etaCard=el('section',right,null,'kbCard kbEtaCard');const etaHead=el('div',etaCard,null,'kbHeading');el('h3',etaHead,'도착 예정');const pinStop=btn(etaHead,'☆ 고정',()=>toggleFav(true));pinStop.hidden=true;const etaTitle=el('p',etaCard,'정류장을 선택하세요.','kbSub');const etaList=el('div',etaCard);
 const posCard=el('section',right,null,'kbCard kbPosCard');const posHead=el('div',posCard,null,'kbHeading');el('h3',posHead,'운행 차량');const posList=el('div',posCard,null,'kbScroll');
+const precisionPanel=el('section',posCard,null,'kbPrecision');precisionPanel.hidden=true;
+const precisionHead=el('div',precisionPanel,null,'kbHeading');el('h3',precisionHead,'초정밀 버스 위치');
+const precisionStamp=el('span',precisionHead,'','kbSub');
+const precisionStatus=el('p',precisionPanel,'','kbSub');precisionStatus.setAttribute('role','status');
+const precisionList=el('div',precisionPanel,null,'kbScroll');
+let precisionGen=0,precisionBusy=false,precisionLast=0;
 const stationPanel=el('section',main,null,'kbCard');stationPanel.hidden=true;const sh=el('div',stationPanel,null,'kbHeading');el('h3',sh,'실시간 도착 예정');const stationStamp=el('span',sh,'','kbSub');const stationArrivals=el('div',stationPanel);const stationRoutesCard=el('section',main,null,'kbCard');stationRoutesCard.hidden=true;const srh=el('div',stationRoutesCard,null,'kbHeading');el('h3',srh,'정차 노선 · 시간표');const stationRoutes=el('div',stationRoutesCard);
-el('p',main,'공식 데이터: 국토교통부 TAGO · 서울특별시 · 전주시(상세 시간표). 도착예정은 실제와 다를 수 있으며, 조회 시각은 수신 시각입니다. 일부 지역은 제공 범위가 다릅니다. 화면을 닫으면 자동 갱신을 중지합니다.','kbSub kbFooter');
+el('p',main,'공식 데이터: 국토교통부 TAGO · 서울특별시 · 전주시(상세 시간표) · 행정안전부 한국지역정보개발원(초정밀 위치, 전주 시험 연동). 도착예정은 실제와 다를 수 있으며, 조회 시각은 수신 시각입니다. 일부 지역은 제공 범위가 다릅니다. 화면을 닫으면 자동 갱신을 중지합니다.','kbSub kbFooter');
 let returnStation=null;
 let mode='route',cities=[],selected=null,station=null,stops=[],positions=[],stop=null,etaText='',gen=0,arrGen=0,loading=false,timer=null,last=0,favBusy=false;
 const sourceLinks=[[/서울/,'https://topis.seoul.go.kr/map/openBusMap.do'],[/전주|완주/,'https://its.jeonju.go.kr/its/bus1.view'],[/부산/,'https://bus.busan.go.kr/'],[/대구/,'https://businfo.daegu.go.kr/'],[/인천/,'https://bus.incheon.go.kr/bis/main.view'],[/대전/,'https://traffic.daejeon.go.kr/bus/busInfo'],[/광주광역|광주광역시/,'https://bus.gwangju.go.kr/'],[/울산/,'https://its.ulsan.kr/'],[/세종/,'https://bis.sejong.go.kr/'],[/제주|서귀포/,'https://bus.jeju.go.kr/'],[/경기|수원|성남|고양|용인|부천|안산|안양|남양주|화성|평택|의정부|파주|시흥|김포|광명|광주시|군포|하남|오산|양주|이천|구리|안성|포천|의왕|여주|동두천|과천|가평|양평|연천/,'https://www.gbis.go.kr/gbis2014/schBus.action']];
 function isReady(){return true}
 // Cache only public bus responses in memory; never persist live arrival data.
 const busCache=new Map(),busInflight=new Map();
-const liveOps=new Set(['positions','arrivals','stationArrivals']);
+const liveOps=new Set(['positions','arrivals','stationArrivals','precisionPositions']);
 function busCacheKey(body){return JSON.stringify(Object.keys(body).sort().map(k=>[k,body[k]]))}
 function apiBus(body,{force=false}={}){
  const key=busCacheKey(body),cached=busCache.get(key),now=Date.now();
@@ -134,7 +140,7 @@ async function loadCities(){
  try{const j=await apiBus({op:'cities'});if(!d.open)return;cities=[...j.rows].sort((a,b)=>a.name.localeCompare(b.name,'ko'));cityOptions();if(!selected&&!station)message('지역을 선택하고 검색하세요.')}
  catch(e){if(d.open&&!cities.length){cities=[{id:'seoul',name:'서울특별시'}];cityOptions();message(e.message)}}
 }
-function clearSelection(){returnStation=null;backToStation.hidden=true;selected=station=stop=null;stops=[];positions=[];etaText='';gen++;arrGen++;detail.hidden=grid.hidden=stationPanel.hidden=stationRoutesCard.hidden=scheduleCard.hidden=true;scheduleDetails.open=false;jjToken++;jjKey='';jjPanel.hidden=true;jjFetch.disabled=false;jjResults.replaceChildren();for(const p of [etaList,posList,stopList,stationArrivals,stationRoutes])p.replaceChildren();last=0;search.disabled=false;}
+function clearSelection(){returnStation=null;backToStation.hidden=true;selected=station=stop=null;stops=[];positions=[];etaText='';gen++;arrGen++;detail.hidden=grid.hidden=stationPanel.hidden=stationRoutesCard.hidden=scheduleCard.hidden=true;jjToken++;jjKey='';jjPanel.hidden=true;jjFetch.disabled=false;jjResults.replaceChildren();precisionGen++;precisionBusy=false;precisionLast=0;precisionPanel.hidden=true;precisionStamp.textContent='';precisionList.replaceChildren();for(const p of [etaList,posList,stopList,stationArrivals,stationRoutes])p.replaceChildren();last=0;search.disabled=false;}
 function setMode(next,clear=true){mode=next;routeMode.setAttribute('aria-pressed',String(mode==='route'));stationMode.setAttribute('aria-pressed',String(mode==='station'));queryInput.previousElementSibling.textContent=mode==='route'?'노선 번호':'정류장 이름 또는 번호';queryInput.placeholder=mode==='route'?'예: 2002':'예: 전주역, 36338';if(clear){clearSelection();results.hidden=true;queryInput.value='';message('지역을 선택하고 검색하세요.');if(!cities.length)loadCities()}}
 function favorites(){return Array.isArray(data.busFavorites)?data.busFavorites.filter(x=>x&&typeof x.city==='string'&&(typeof x.route?.id==='string'||(x.kind==='station'&&typeof x.stop?.id==='string'))):[]}
 function favKey(f){return [f.kind==='station'?'station':'route',f.city,f.route?.id||'',f.stop?.id||'',f.stop?.order||''].join('|')}
@@ -179,27 +185,38 @@ function configureOfficialLink(link,name,route,label){
 }
 function renderOfficial(name){official.replaceChildren();const href=officialDestination(name);const a=el('a',official);configureOfficialLink(a,name,selected?.route,href?'지역 공식 버스정보·시간표 ↗':'광역 공식 버스정보 ↗');if(jeonjuStdId(selected?.city,selected?.route?.id))bindJeonjuLink(a);}
 // The providers supply first/last and interval, not a nationwide actual departure list.
-function timeMinutes(v){const t=formatTime(v).match(/^(\d{1,2}):(\d{2})$/);if(!t)return null;const h=Number(t[1]),m=Number(t[2]);return h<=47&&m<60?h*60+m:null}
-function intervalMinutes(v){const m=String(v??'').trim().match(/^(\d{1,3})(?:\s*분)?$/);const n=m?Number(m[1]):0;return n>0&&n<=240?n:null}
 function intervalLabel(v){const t=String(v??'').trim();return t&&t!=='0'?t.replace(/\s*분$/,'')+'분':'미제공'}
 function clockLabel(t){return String(Math.floor(t/60)%24).padStart(2,'0')+':'+String(t%60).padStart(2,'0')+(t>=1440?' (+1일)':'')}
-// Korean local time; the list represents today's service date (including next-day departures).
-function currentKoreanMinute(){const kst=new Date(Date.now()+9*60*60*1000);return kst.getUTCHours()*60+kst.getUTCMinutes();}
+// All schedules use Korean local time. Times >= 24:00 belong to the next calendar day.
+function koreanClock(){const kst=new Date(Date.now()+9*60*60*1000);return {minute:kst.getUTCHours()*60+kst.getUTCMinutes(),weekday:kst.getUTCDay()};}
+// A known, different service weekday is not a departure that has already passed today.
+// Unknown weekday labels are compared by clock only; public holidays are not inferred.
+function officialDayMatch(day,weekday){
+ if(day==='평일'||day==='주중')return weekday>=1&&weekday<=5?'today':'other';
+ if(day==='토요일')return weekday===6?'today':'other';
+ if(day==='일요일')return weekday===0?'today':'other';
+ if(day==='주말')return weekday===0||weekday===6?'today':'other';
+ if(day==='공휴일')return 'clock';
+ if(/일요일.*공휴일/.test(day))return weekday===0?'today':'clock';
+ return 'clock';
+}
 function updatePastDepartureChips(){
- if(scheduleCard.hidden||scheduleDetails.hidden)return;
- const now=currentKoreanMinute();
- for(const chip of scheduleSlots.querySelectorAll('[data-departure-minute]')){
-  const passed=Number(chip.dataset.departureMinute)<now;
+ if(scheduleCard.hidden||jjPanel.hidden)return;
+ const {minute,weekday}=koreanClock();
+ for(const chip of jjResults.querySelectorAll('[data-departure-minute]')){
+  const match=officialDayMatch(chip.dataset.serviceDay||'',weekday);
+  const departure=Number(chip.dataset.departureMinute);
+  const passed=match!=='other'&&Number.isFinite(departure)&&departure<minute;
   chip.classList.toggle('kbPastDeparture',passed);
-  chip.title=passed?'지난 참고 출발시각':'아직 지나지 않은 참고 출발시각';
+  if(match==='other')chip.title='오늘과 다른 요일의 공식 출발시각';
+  else if(match==='clock')chip.title=passed?'현재 시각보다 앞선 공식 출발시각 (운행일 미확인)':'현재 시각 이후의 공식 출발시각 (운행일 미확인)';
+  else chip.title=passed?'오늘의 지난 공식 출발시각':'오늘의 아직 지나지 않은 공식 출발시각';
   chip.setAttribute('aria-label',chip.textContent+' · '+chip.title);
  }
 }
 // Only update presentation; no additional network or database calls.
 setInterval(updatePastDepartureChips,15000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)updatePastDepartureChips()});
-scheduleDetails.addEventListener('toggle',()=>{if(scheduleDetails.open)updatePastDepartureChips()});
-let scheduleData=null;
 let jjToken=0,jjKey='';
 function jeonjuStdId(city,id){
  if(String(city)!=='35010')return null;
@@ -243,16 +260,24 @@ async function loadJeonjuTimetable(force=false){
   const rows=normalizeOfficialRows(j.rows);
   if(!rows.length){jjStatus.textContent='이 노선의 공식 회차별 출발시각이 제공되지 않았습니다. 아래 공식 사이트에서 확인해 주세요.';return;}
   jjStatus.textContent='출처: 전주시 공식 노선정보 API · '+officialRouteNumber(route)+'번'+(j.queriedAt?' · '+stamp(j)+' 조회':'');
+  const legend=el('div',jjResults,null,'kbTimeLegend kbSub');el('span',legend,'지난 시각','kbTimeChip kbPastDeparture');el('span',legend,'한국 현재 시각 기준 · 다른 요일은 제외 · 요일 미확인·공휴일은 시각만 비교');
   for(const r of rows){
    el('h3',jjResults,[r.day,r.direction].filter(Boolean).join(' · '));
-   const grid=el('div',jjResults,null,'kbTimeGrid');for(const time of r.times){const h=Number(time.slice(0,2));const label=h>=24?String(h-24).padStart(2,'0')+time.slice(2)+' (+1일)':time;el('span',grid,label,'kbTimeChip');}
+   const grid=el('div',jjResults,null,'kbTimeGrid');
+   for(const time of r.times){
+    const h=Number(time.slice(0,2)),m=Number(time.slice(3,5));
+    const chip=el('span',grid,clockLabel(h*60+m),'kbTimeChip');
+    chip.dataset.departureMinute=String(h*60+m);
+    chip.dataset.serviceDay=r.day;
+   }
   }
+  updatePastDepartureChips();
  }catch(e){if(current(g)&&token===jjToken)jjStatus.textContent='전주시 공식 시간표 조회 실패 · '+String(e.message||'연결 오류').slice(0,160)+' · 아래 공식 사이트에서도 확인할 수 있습니다.';}
  finally{if(current(g)&&token===jjToken)jjFetch.disabled=false;}
 }
 
 function renderSchedule(r){
- scheduleData=r;scheduleCard.hidden=false;scheduleRows.replaceChildren();scheduleDay.replaceChildren();
+ scheduleCard.hidden=false;scheduleRows.replaceChildren();
  const name=selected?.cityName||'',url=officialDestination(name),number=officialRouteNumber(r);
  configureOfficialLink(scheduleLink,name,r,url?'공식 시간표 확인 ↗':'공식 버스정보 확인 ↗');
  // Keep both links synchronized even when the API returns an updated route name.
@@ -260,21 +285,9 @@ function renderSchedule(r){
  scheduleNotice.textContent='공식 API 제공 운행정보 · 회차별 출발시각은 제공되지 않습니다. 정확한 배차시간표는 지역 공식 사이트에서 확인하세요.';
  if(number)scheduleNotice.textContent+=' 버튼을 누르면 '+number+'번 노선번호가 복사됩니다. 새로 열린 공식 사이트의 검색창에 붙여넣으세요.';
  for(const [label,value] of [['기점 첫차',formatTime(r.first)],['기점 막차',formatTime(r.last)],['기본 배차',intervalLabel(r.interval)],['토요일 배차',intervalLabel(r.sat)],['일요일 배차',intervalLabel(r.sun)]]){const x=el('div',scheduleRows,null,'kbScheduleCell');el('small',x,label);el('strong',x,value)}
- // A range or missing interval must never be converted to a guessed timetable.
- for(const [label,v] of [['기본 배차 (요일 미지정)',r.interval],['토요일 배차',r.sat],['일요일 배차',r.sun]])if(intervalMinutes(v)){const o=el('option',scheduleDay,label);o.value=String(intervalMinutes(v))}
- scheduleDetails.hidden=timeMinutes(r.first)==null||timeMinutes(r.last)==null||!scheduleDay.options.length;
- if(!scheduleDetails.hidden)renderReferenceTimes();
  setupJeonjuTimetable(r);
- if(jeonjuStdId(selected?.city,r.id))scheduleNotice.textContent='첫차·막차·배차간격은 국토교통부 TAGO 제공 정보입니다. 실제 회차별 출발시각은 전주시 공식 시간표 확인 버튼으로 조회합니다. 배차간격 기준 계산표와 구분됩니다.';
+ if(jeonjuStdId(selected?.city,r.id))scheduleNotice.textContent='첫차·막차·배차간격은 국토교통부 TAGO 제공 정보입니다. 실제 회차별 출발시각은 전주시 공식 시간표 확인 버튼으로 조회합니다.';
 }
-function renderReferenceTimes(){scheduleSlots.replaceChildren();if(!scheduleData)return;let a=timeMinutes(scheduleData.first),b=timeMinutes(scheduleData.last),n=intervalMinutes(scheduleDay.value);if(a==null||b==null||!n)return;if(b<a)b+=1440;if(b-a>1440)return;
- el('p',scheduleSlots,'참고용 계산표 — 실제 시간표가 아닙니다. 기점 첫차에서 일정한 간격으로 계산했습니다. 요일별 첫·막차, 교통상황, 감회운행, 중간 정류장 도착시각은 반영하지 않습니다.','kbWarning');
- const legend=el('div',scheduleSlots,null,'kbTimeLegend kbSub');el('span',legend,'지난 시각','kbTimeChip kbPastDeparture');el('span',legend,'한국 현재 시각 기준 · 오늘 출발시각으로 비교');
- const list=el('div',scheduleSlots,null,'kbTimeGrid');for(let i=a;i<=b&&list.childElementCount<1441;i+=n){const chip=el('span',list,clockLabel(i),'kbTimeChip');chip.dataset.departureMinute=String(i);}
- updatePastDepartureChips();
- el('p',scheduleSlots,'공식 막차: '+formatTime(scheduleData.last)+' · 계산 간격: '+n+'분','kbSub');
-}
-scheduleDay.onchange=renderReferenceTimes;
 function showDetail(c,name,label){results.hidden=true;detail.hidden=false;regionText.textContent=name;detailTitle.textContent=label;renderOfficial(name);liveStamp.textContent='조회 중…';renderFavs();if(innerWidth<860)detail.scrollIntoView({block:'start',behavior:'instant'})}
 async function openRoute(c,r,chosen,name,origin=null){
  clearSelection();setMode('route',false);const g=gen;
@@ -289,18 +302,54 @@ async function openRoute(c,r,chosen,name,origin=null){
   if(positions.length)renderPositions();
   if(chosen){const candidates=stops.filter(s=>s.id===chosen.id&&(!chosen.order||String(s.order)===String(chosen.order)));if(candidates.length===1)return selectStop(candidates[0]);if(candidates.length>1)message('정류장이 여러 방향에 있습니다. 원하는 정류장을 선택하세요.');else message('선택한 정류장이 이 노선에 없습니다.')}
  }).catch(e=>{if(current(g))empty(stopList,e.message)});
+ const precisionTask=loadPrecisionPositions();
  const posTask=apiBus({op:'positions',city:c,route:r.id}).then(j=>{
   if(!current(g))return;positions=j.rows;renderPositions();if(stops.length)renderStops();liveStamp.textContent=j.source+' · '+stamp(j)+' 조회';
  }).catch(e=>{if(current(g)){empty(posList,e.message);liveStamp.textContent='차량 위치 조회 실패';vehicleCount.textContent='조회 실패'}});
  const infoTask=c==='seoul'?Promise.resolve():apiBus({op:'info',city:c,route:r.id}).then(j=>{
   if(!current(g)||!j.rows[0])return;const info={...r,...Object.fromEntries(Object.entries(j.rows[0]).filter(([k,v])=>v!==null&&v!==undefined&&v!==''))};selected.route=info;renderInfo(info);
  }).catch(()=>{});
- await Promise.allSettled([stopTask,posTask,infoTask]);if(current(g))last=Date.now();
+ await Promise.allSettled([stopTask,posTask,infoTask,precisionTask]);if(current(g))last=Date.now();
 }
 function vehicleMatches(p,s){return p.order&&String(p.order)===String(s.order)&&(selected.city==='seoul'||!p.stopId||p.stopId===s.id)}
 function renderStops(){stopList.replaceChildren();const q=filter.value.trim();for(const s of stops.filter(x=>!q||x.name.includes(q)||x.number?.includes(q))){const n=positions.filter(p=>vehicleMatches(p,s)).length;const b=btn(stopList,'',()=>selectStop(s),'kbStop');const active=stop?.id===s.id&&String(stop?.order)===String(s.order);if(active)b.classList.add('kbActive');const track=el('span',b,null,'kbTrack');el('span',track,n?'▣':'',n?'kbDot kbBusDot':'kbDot');const c=el('span',b,null,'kbResultText');el('span',c,s.name,'kbStopName');el('span',c,[s.order+'번째',s.number?'정류장 '+s.number:''].filter(Boolean).join(' · '),'kbStopMeta');if(active&&etaText)el('span',c,etaText,'kbInlineEta');if(n)el('span',b,'버스 '+n+'대','kbBadge');else el('span',b,'›','kbArrow')}if(!stopList.childElementCount)empty(stopList,'표시할 정류장이 없습니다.')}
 filter.oninput=renderStops;
 function renderPositions(){posList.replaceChildren();vehicleCount.textContent=positions.length+'대 운행';if(!positions.length)empty(posList,'현재 수신된 운행 차량 정보가 없습니다.');for(const p of positions){const row=el('div',posList,null,'kbEtaRow');const c=el('div',row,null,'kbResultText');const s=stops.find(x=>vehicleMatches(p,x));el('strong',c,p.vehicle||'운행 차량');el('p',c,p.stop||s?.name||(p.order?'노선 구간 '+p.order:'정류장 위치 미제공'),'kbSub');if(p.reported)el('p',c,'제공 시각 '+p.reported,'kbSub')}}
+// The precision feed does not provide TAGO stop order or arrival prediction.
+// Keep the regular vehicle and arrival feeds untouched, and never guess a route match.
+function precisionMapUrl(lat,lng){return 'https://www.openstreetmap.org/?mlat='+encodeURIComponent(lat)+'&mlon='+encodeURIComponent(lng)+'#map=17/'+encodeURIComponent(lat)+'/'+encodeURIComponent(lng)}
+function precisionValid(p,id,now=Date.now()){
+ if(!p||String(p.routeId)!==id||!p.vehicle)return false;
+ if(typeof p.lat!=='number'||typeof p.lng!=='number'||!Number.isFinite(p.lat)||!Number.isFinite(p.lng)||p.lat<33||p.lat>39||p.lng<124||p.lng>132)return false;
+ const t=Date.parse(p.collectedAt);return Number.isFinite(t)&&now-t<=300000&&t-now<=120000;
+}
+function precisionHeading(n){return n==null||n===''||!Number.isFinite(Number(n))?'':String(Math.round(Number(n)))+'° ('+['북','북동','동','남동','남','남서','서','북서'][Math.round(Number(n)/45)%8]+')'}
+function renderPrecisionRows(rows,id){
+ precisionList.replaceChildren();const valid=rows.filter(p=>precisionValid(p,id));
+ for(const p of valid){
+  const row=el('div',precisionList,null,'kbPrecisionRow'),c=el('div',row,null,'kbResultText');
+  const header=el('div',c,null,'kbPrecisionTop');el('strong',header,'차량 '+p.vehicle);el('span',header,p.signal==='GNSS'?'GNSS':p.signal==='GPS'?'GPS':'수신 유형 미확인','kbBadge');
+  const values=[];if(p.speed!==null&&p.speed!==undefined&&p.speed!==''&&Number.isFinite(Number(p.speed)))values.push('속도 '+p.speed+' km/h');const h=precisionHeading(p.heading);if(h)values.push('방향 '+h);
+  if(values.length)el('p',c,values.join(' · '),'kbSub');
+  el('p',c,'수집 '+new Date(p.collectedAt).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',hour12:false}),'kbSub');
+  const map=el('a',row,'지도 보기 ↗','kbPrecisionMap');map.href=precisionMapUrl(p.lat,p.lng);map.target='_blank';map.rel='noopener noreferrer';
+ }
+ return valid.length;
+}
+async function loadPrecisionPositions(force=false){
+ const id=jeonjuStdId(selected?.city,selected?.route?.id);if(!id||!d.open||document.hidden)return;
+ if(precisionBusy||(!force&&Date.now()-precisionLast<60000&&precisionLast!==0)|| (force&&precisionLast&&Date.now()-precisionLast<15000))return;
+ const g=gen,t=++precisionGen,route=selected.route;precisionBusy=true;precisionLast=Date.now();precisionPanel.hidden=false;
+ precisionStatus.textContent='초정밀 위치정보 조회 중…';precisionStamp.textContent='';precisionList.replaceChildren();
+ try{
+  const j=await apiBus({op:'precisionPositions',city:'35010',route:route.id},{force});
+  if(!current(g)||t!==precisionGen)return;
+  if(j.source!=='행정안전부 한국지역정보개발원'||String(j.routeId)!==id)throw Error('노선 식별정보 미확인');
+  const n=renderPrecisionRows(j.rows,id);precisionStamp.textContent=stamp(j)+' 조회';
+  precisionStatus.textContent=n?'최근 수집된 차량 '+n+'대 · '+(j.partial?'일부 수신 자료 · ':'')+'정류장별 도착예정은 위 기존 공식 정보 기준입니다.':'이 노선의 최근 초정밀 위치정보가 없습니다. 기존 버스 위치와 도착예정 정보를 이용하세요.';
+ }catch(e){if(current(g)&&t===precisionGen){precisionList.replaceChildren();precisionStatus.textContent='초정밀 위치 조회 불가 · 기존 버스 정보는 계속 이용할 수 있습니다. ('+String(e.message||'연결 오류').slice(0,100)+')';}}
+ finally{if(current(g)&&t===precisionGen)precisionBusy=false;}
+}
 function etaSeconds(a){if(a.seconds!==null&&a.seconds!==undefined&&a.seconds!==''&&Number.isFinite(Number(a.seconds))&&Number(a.seconds)>=0)return Number(a.seconds);const m=String(a.message||'');if(/운행\s*종료|출발\s*대기|정보\s*없음|회차\s*대기/.test(m))return null;if(/곧\s*도착|잠시\s*후|도착\s*임박/.test(m))return 0;const t=m.match(/(\d+)\s*분(?:\s*(\d+)\s*초)?/);if(t)return Number(t[1])*60+Number(t[2]||0);const sec=m.match(/(\d+)\s*초/);return sec?Number(sec[1]):null}
 function etaLabel(a){const n=etaSeconds(a);return n==null?(a.message||'도착정보 없음'):n<60?'곧 도착':Math.ceil(n/60)+'분 후 도착'}
 function arrivalClock(a,j){const n=etaSeconds(a),t=Date.parse(j.queriedAt);if(n==null||!Number.isFinite(t))return '';return new Date(t+n*1000).toLocaleTimeString('ko-KR',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',hour12:false})+' 예정'}
@@ -327,7 +376,7 @@ async function refreshLive(manual=false){
    const route=selected;
    await Promise.allSettled([apiBus({op:'positions',city:route.city,route:route.route.id},{force:manual}).then(j=>{
     if(current(g)){positions=j.rows;renderPositions();renderStops();liveStamp.textContent=j.source+' · '+stamp(j)+' 조회'}
-   }).catch(e=>{if(current(g)){positions=[];renderPositions();renderStops();liveStamp.textContent='위치 갱신 실패 · '+e.message}}),loadArrival(manual)]);
+   }).catch(e=>{if(current(g)){positions=[];renderPositions();renderStops();liveStamp.textContent='위치 갱신 실패 · '+e.message}}),loadArrival(manual),loadPrecisionPositions(manual)]);
   }
  }finally{if(current(g)){last=Date.now();renderFavs()}loading=false;refresh.disabled=false}
 }
