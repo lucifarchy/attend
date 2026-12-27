@@ -572,12 +572,16 @@ body:has(#teachScreen[open]) #desk{visibility:hidden}
 #teachScreen .teach-stepper button:first-child{border-radius:7px 0 0 7px}
 #teachScreen .teach-stepper button:last-child{border-radius:0 7px 7px 0}
 .teach-field{font-size:12px;font-weight:650;color:#4d5a73}
-.teach-field select,#teachSize,.teach-field input[type=color]{height:32px;border:1px solid #dce3ee;border-radius:7px;background:#fff;color:#182744;font-family:inherit;font-size:13px;font-weight:600;line-height:1.2}
+.teach-style-scope{font-size:11px;padding:4px 6px;border-radius:6px;background:#edf0f7;color:#4f5c75}
+.teach-style-scope[data-selected=true]{background:#e4eaff;color:#304694}
+.teach-highlighter{display:flex;gap:3px;align-items:center}
+.teach-field select,#teachSize,.teach-field input[type=color],#teachHighlightColor{height:32px;border:1px solid #dce3ee;border-radius:7px;background:#fff;color:#182744;font-family:inherit;font-size:13px;font-weight:600;line-height:1.2}
 .teach-field select{padding:0 5px}
 #teachSize{width:42px;padding:4px 1px;border-radius:0;border-inline:0;text-align:center;appearance:textfield}
 #teachSize::-webkit-inner-spin-button,#teachSize::-webkit-outer-spin-button{appearance:none;margin:0}
-.teach-field input[type=color]{width:27px;padding:2px;cursor:pointer}
-.teach-field input[type=color]::-webkit-color-swatch{border:1px solid #d6deee;border-radius:3px}
+.teach-field input[type=color],#teachHighlightColor{width:27px;padding:2px;cursor:pointer}
+.teach-field input[type=color]::-webkit-color-swatch,#teachHighlightColor::-webkit-color-swatch{border:1px solid #d6deee;border-radius:3px}
+#teachScreen .teach-toolbar #teachHighlight[aria-pressed=true]{background:#fff4ac;border-color:#ddc95d}
 #teachBold[aria-pressed=true],#teachScreen .teach-actions button[aria-expanded=true]{background:#e7edff;color:#2c4291;border-color:#becdf6}
 #teachScreen #teachSync{min-width:0;padding-inline:3px;color:#56637f;font-size:11px;background:transparent;border-color:transparent}
 #teachScreen #teachSync[data-error=true]{color:#912e3a}
@@ -585,8 +589,9 @@ body:has(#teachScreen[open]) #desk{visibility:hidden}
 #teachTimeChip[data-ended=true]{color:#a34822}
 .teach-stage{position:relative;min-width:0;min-height:0;background:var(--board-bg,#fff);overflow:hidden}
 #teachMessage,#teachInk,#teachCanvas{width:100%;height:100%;margin:0;border:0;border-radius:0}
-#teachMessage{display:block;padding:clamp(14px,2vw,38px);resize:none;background:transparent;color:var(--board-ink,#141c2c);font-family:var(--board-font,system-ui,sans-serif);font-size:var(--board-size,48px);font-weight:var(--board-weight,700);line-height:1.44;letter-spacing:-.027em;text-align:var(--board-align,left);outline:0;overscroll-behavior:contain;box-shadow:none}
-#teachMessage::placeholder{color:#687389;font-size:.72em;font-weight:500}
+#teachMessage{position:relative;display:block;padding:clamp(14px,2vw,38px);overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:transparent;color:var(--board-ink,#141c2c);font-family:var(--board-font,system-ui,sans-serif);font-size:var(--board-size,75px);font-weight:var(--board-weight,700);line-height:1.44;letter-spacing:-.027em;text-align:var(--board-align,left);outline:0;overscroll-behavior:contain;box-shadow:none}
+#teachMessage[data-empty=true]::before{content:'칠판에 내용을 입력하세요.';position:absolute;inset-inline:clamp(14px,2vw,38px);pointer-events:none;color:#687389;font-size:.56em;font-weight:500}
+#teachMessage ::selection,#teachMessage::selection{background:#b5c8fb;color:#172348}
 #teachMessage:focus-visible{box-shadow:inset 0 0 0 1px #6993d466}
 #teachCanvas{display:block;background:transparent;touch-action:none;cursor:crosshair}
 #teachScreen [hidden]{display:none!important}
@@ -596,8 +601,13 @@ body:has(#teachScreen[open]) #desk{visibility:hidden}
 .teach-popover{position:absolute;z-index:1;inset:10px 12px auto auto;width:min(320px,calc(100% - 24px));max-height:calc(100% - 20px);overflow:auto;padding:16px;background:#fff;color:#1d2a45;border:1px solid #dbe1ed;border-radius:14px;box-shadow:0 14px 38px #1e284324}
 .teach-popover .feature-head{align-items:center}
 .teach-popover .feature-head button{min-height:29px;padding:3px 7px;font-size:12px}
-.teach-timer-controls{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:10px}
-#teachTime{font:700 64px/1.15 system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.055em;color:#1f3561;margin:7px 0 12px}
+#teachClockPanel{display:grid;grid-template-rows:auto 1fr;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:min(960px,calc(100% - 24px));height:min(720px,calc(100% - 20px));padding:clamp(14px,3vw,32px);border-radius:20px}
+#teachClockHeading{font-size:clamp(17px,2vw,26px)}
+.teach-countdown{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(7px,2vh,22px);text-align:center;min-width:0}
+.teach-timer-controls{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
+.teach-countdown .teach-presets{justify-content:center}
+#teachScreen .teach-countdown button{min-width:58px;padding:10px 18px;font-size:clamp(13px,1.55vw,19px)}
+#teachTime{font-family:system-ui,sans-serif;font-size:clamp(48px,min(21vw,32dvh),192px);font-weight:750;line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:.052em;text-indent:.052em;color:#1f3561;white-space:nowrap}
 #teachTime[data-ended=true]{color:#9d3932}
 #teachLinks{display:grid;gap:6px;margin-top:9px}
 #teachLinks a{display:block;padding:9px 11px;color:#2c438a;background:#f0f4ff;border:1px solid #e0e8fc;border-radius:8px;font-size:15px;font-weight:700;text-decoration:none;overflow-wrap:anywhere}
@@ -617,7 +627,11 @@ body:has(#teachScreen[open]) #desk{visibility:hidden}
  #teachScreen #teachSync[data-error=true]{position:absolute;top:100%;right:8px;background:#fff;border:1px solid #f2ced4}
  #teachTimerToggle[data-has-time=true] .teach-timer-label{display:none}
  #teachTimeChip{margin-left:0}
- #teachMessage{font-size:max(18px,calc(var(--board-size,48px) * .68))}
+ #teachTypeTools .teach-stepper{order:-4}
+ #teachBold{order:-3}
+ .teach-ink-field{order:-2}
+ .teach-highlighter{order:-1}
+ #teachScreen .teach-countdown button{min-width:43px;padding:6px 9px}
 }
 #libLine{flex-wrap:wrap}#legacyPins{margin-left:auto}
 @media(max-width:860px){
@@ -813,16 +827,19 @@ body:has(#teachScreen[open]) #desk{visibility:hidden}
    </div>
    <div class="teach-style-tools">
     <div id="teachTypeTools" class="teach-tool-row" role="group" aria-label="글쓰기 서식">
-     <label class="teach-field">글꼴 <select id="teachFont">
-      <option value="sans">고딕</option><option value="serif">명조</option><option value="mono">고정폭</option>
-     </select></label>
+     <span id="teachStyleScope" class="teach-style-scope">기본 서식</span>
+     <label class="teach-field teach-font-field">글꼴 <select id="teachFont"></select></label>
      <div class="teach-stepper" aria-label="글자 크기">
       <button id="teachSizeDown" aria-label="글자 크기 줄이기" title="글자 크기 줄이기">−</button>
-      <input id="teachSize" type="number" inputmode="numeric" min="18" max="120" step="1" value="48" aria-label="글자 크기">
+      <input id="teachSize" type="number" inputmode="numeric" min="18" max="240" step="1" value="75" aria-label="글자 크기">
       <button id="teachSizeUp" aria-label="글자 크기 키우기" title="글자 크기 키우기">＋</button>
      </div>
      <button id="teachBold" aria-label="굵게" aria-pressed="true" title="굵게">B</button>
-     <label class="teach-field">글자색 <input id="teachTextColor" type="color" value="#141c2c"></label>
+     <label class="teach-field teach-ink-field">글자색 <input id="teachTextColor" type="color" value="#141c2c"></label>
+     <div class="teach-highlighter" role="group" aria-label="형광펜">
+      <button id="teachHighlight" aria-pressed="false" title="선택한 글자에 형광펜 적용 또는 해제" disabled>형광펜</button>
+      <input id="teachHighlightColor" type="color" value="#fff176" aria-label="형광펜 색상">
+     </div>
      <label class="teach-field">정렬 <select id="teachAlign">
       <option value="left">왼쪽</option><option value="center">가운데</option><option value="right">오른쪽</option>
      </select></label>
@@ -845,15 +862,17 @@ body:has(#teachScreen[open]) #desk{visibility:hidden}
    </div>
   </header>
   <div class="teach-stage">
-   <textarea id="teachMessage" aria-label="칠판 내용" maxlength="1600" placeholder="칠판에 내용을 입력하세요." spellcheck="false"></textarea>
+   <div id="teachMessage" role="textbox" aria-label="칠판 내용" aria-multiline="true" contenteditable="true" spellcheck="false" data-empty="true"></div>
    <div id="teachInk" hidden><canvas id="teachCanvas" aria-label="펜으로 쓰는 판서 화면"></canvas></div>
    <section id="teachClockPanel" class="teach-popover" aria-labelledby="teachClockHeading" hidden>
     <div class="feature-head"><h3 id="teachClockHeading">타이머</h3><button type="button" data-close-teach-panel>닫기</button></div>
-    <div id="teachTime" role="timer" aria-live="off">05:00</div>
-    <div class="feature-switch teach-presets">
-     <button data-minutes="1">1분</button><button data-minutes="3">3분</button><button data-minutes="5">5분</button><button data-minutes="10">10분</button>
+    <div class="teach-countdown">
+     <div id="teachTime" role="timer" aria-live="off">05:00</div>
+     <div class="feature-switch teach-presets">
+      <button data-minutes="1">1분</button><button data-minutes="3">3분</button><button data-minutes="5">5분</button><button data-minutes="10">10분</button>
+     </div>
+     <div class="teach-timer-controls"><button id="teachStart" class="primary">시작</button><button id="teachReset">초기화</button></div>
     </div>
-    <div class="teach-timer-controls"><button id="teachStart" class="primary">시작</button><button id="teachReset">초기화</button></div>
    </section>
    <section id="teachMaterialsPanel" class="teach-popover" aria-labelledby="teachLinksHeading" hidden>
     <div class="feature-head"><h3 id="teachLinksHeading">수업 자료</h3><button type="button" data-close-teach-panel>닫기</button></div>
@@ -1571,7 +1590,7 @@ function syncLoad(){
  if(pending.has(k)){version[k]=r.rev;if(queued.get(k)===pending.get(k))queued.delete(k)}
  else if(!queued.has(k))rows[k]=r;
  }
- if(Object.keys(rows).length&&!document.querySelector('dialog[open]:not([data-live-sync]),.modal-bg.open,#homeMemoEditor:focus,#homeTimetable input:focus')&&!isEdit&&!window.teachStrokeActive?.())applyRows(rows);
+ if(Object.keys(rows).length&&!document.querySelector('dialog[open]:not([data-live-sync]),.modal-bg.open,#homeMemoEditor:focus,#homeTimetable input:focus')&&!isEdit&&!window.teachStrokeActive?.()&&!window.boardEditInProgress?.())applyRows(rows);
  for(const [k,v] of pending)if(!answer.rows[k]&&queued.get(k)===v)queued.delete(k);
  }while(queued.size);
  status('✓ 동기화됨');by('homeMemoStatus').textContent='자동저장'
@@ -2928,16 +2947,432 @@ WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
 ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 -->
-<script>const legacyPinsKey='lf_pinned_v1';
+<script>const teachFonts=new Map([
+ ['sans',['Noto Sans KR','400;700','sans-serif','노토 산스']],
+ ['serif',['Noto Serif KR','400;700','serif','노토 세리프']],
+ ['nanum-gothic',['Nanum Gothic','400;700','sans-serif','나눔고딕']],
+ ['nanum-myeongjo',['Nanum Myeongjo','400;700','serif','나눔명조']],
+ ['mono',['Nanum Gothic Coding','400;700','monospace','나눔고딕코딩']],
+ ['gothic-a1',['Gothic A1','400;700','sans-serif','고딕 A1']],
+ ['gowun-dodum',['Gowun Dodum','400','sans-serif','고운돋움']],
+ ['gowun-batang',['Gowun Batang','400;700','serif','고운바탕']],
+ ['ibm-plex',['IBM Plex Sans KR','400;700','sans-serif','IBM 플렉스']],
+ ['black-han',['Black Han Sans','400','sans-serif','검은고딕']],
+ ['do-hyeon',['Do Hyeon','400','sans-serif','도현']],
+ ['jua',['Jua','400','sans-serif','주아']],
+ ['gaegu',['Gaegu','400;700','cursive','개구']],
+ ['gamja-flower',['Gamja Flower','400','cursive','감자꽃']],
+ ['hi-melody',['Hi Melody','400','cursive','하이멜로디']],
+ ['sunflower',['Sunflower','500;700','sans-serif','해바라기']],
+ ['dongle',['Dongle','400;700','sans-serif','동글']],
+ ['poor-story',['Poor Story','400','cursive','푸어스토리']],
+ ['nanum-pen',['Nanum Pen Script','400','cursive','나눔손글씨 펜']],
+ ['yeon-sung',['Yeon Sung','400','cursive','연성']]
+]);
+const teachDefaultStyle={font:'sans',size:75,bold:true,ink:'#141c2c',highlight:'#fff176',background:'#ffffff',align:'left',version:2};
+const teachTextLimit=6000;
+const teachColorPattern=/^#[0-9a-f]{6}$/i;
+const boardEditor=by('teachMessage');
+const boardStyleKeys=['font','size','bold','ink','mark'];
+const boardBlockTags=new Set(['DIV','P']);
+const boardRequestedFonts=new Map();
+let boardSelection=null,boardSignature='',boardComposing=false,boardApplying=false;
+window.boardEditInProgress=()=>boardComposing||boardApplying;
+
+function safeTeachSize(value){
+ const size=Number.isFinite(value)?Math.round(value):teachDefaultStyle.size;
+ return Math.max(18,Math.min(240,size));
+}
+
+function safeTeachStyle(style){
+ const size=style?.size===48&&style.version!==2?teachDefaultStyle.size:style?.size;
+ return {
+  font:teachFonts.has(style?.font)?style.font:teachDefaultStyle.font,
+  size:safeTeachSize(size),
+  bold:typeof style?.bold==='boolean'?style.bold:teachDefaultStyle.bold,
+  ink:teachColorPattern.test(style?.ink)?style.ink:teachDefaultStyle.ink,
+  highlight:teachColorPattern.test(style?.highlight)?style.highlight:teachDefaultStyle.highlight,
+  background:teachColorPattern.test(style?.background)?style.background:teachDefaultStyle.background,
+  align:['left','center','right'].includes(style?.align)?style.align:teachDefaultStyle.align,
+  version:2
+ };
+}
+
+function boardFontFamily(id){
+ const [name,weights,fallback]=teachFonts.get(id);
+ if(!boardRequestedFonts.has(id)){
+  const url=new URL('https://fonts.googleapis.com/css2');
+  url.searchParams.set('family',name+':wght@'+weights);
+  url.searchParams.set('display','swap');
+  const link=document.createElement('link');
+  link.rel='stylesheet';
+  link.href=url.href;
+  link.referrerPolicy='no-referrer';
+  boardRequestedFonts.set(id,link);
+  document.head.append(link);
+ }
+ return '"'+name+'", '+(fallback==='cursive'?'"Malgun Gothic", sans-serif':fallback);
+}
+
+function safeBoardRunStyle(style){
+ const valid={};
+ if(teachFonts.has(style.font))valid.font=style.font;
+ if(Number.isFinite(style.size))valid.size=safeTeachSize(style.size);
+ if(typeof style.bold==='boolean')valid.bold=style.bold;
+ if(teachColorPattern.test(style.ink))valid.ink=style.ink.toLowerCase();
+ if(teachColorPattern.test(style.mark))valid.mark=style.mark.toLowerCase();
+ return valid;
+}
+
+function appendBoardRun(runs,text,style={}){
+ if(!text)return;
+ const last=runs.at(-1);
+ if(last&&boardStyleKeys.every(key=>last[key]===style[key]))last.text+=text;
+ else runs.push({text,...style});
+}
+
+function boardPlainText(runs){
+ return runs.map(run=>run.text).join('');
+}
+
+function normalizedBoardRuns(input){
+ const runs=[];
+ let remaining=teachTextLimit;
+ for(const run of input){
+  if(!remaining)break;
+  if(!run||typeof run.text!=='string')continue;
+  const text=run.text.slice(0,remaining).replace(/[\uD800-\uDBFF]$/u,'');
+  appendBoardRun(runs,text,safeBoardRunStyle(run));
+  remaining-=text.length;
+ }
+ return runs;
+}
+
+function currentBoardRuns(settings){
+ const plain=typeof settings.message==='string'?settings.message:'';
+ if(Array.isArray(settings.richText)){
+  const rich=normalizedBoardRuns(settings.richText);
+  if(boardPlainText(rich)===plain)return rich;
+ }
+ return normalizedBoardRuns([{text:plain}]);
+}
+
+function styleFromBoardElement(element,previous){
+ const data=element.dataset;
+ const owned=safeBoardRunStyle({
+  font:data.boardFont,
+  size:data.boardSize?Number(data.boardSize):undefined,
+  bold:data.boardBold!==undefined?data.boardBold==='true':undefined,
+  ink:data.boardInk,
+  mark:data.boardMark
+ });
+ if(element.tagName==='B'||element.tagName==='STRONG')owned.bold=true;
+ const weight=element.style?.fontWeight;
+ if(data.boardBold===undefined&&['bold','700','normal','400'].includes(weight))owned.bold=weight==='bold'||weight==='700';
+ return {...previous,...owned};
+}
+
+function captureBoard(){
+ const runs=[];
+ const positions=new WeakMap();
+ let textLength=0;
+ function emit(text,style){
+  appendBoardRun(runs,text,style);
+  textLength+=text.length;
+ }
+ function walk(parent,style){
+  const boundaries=[textLength];
+  let lastWasBlock=false;
+  for(const [i,child] of Array.from(parent.childNodes).entries()){
+   const isBlock=boardBlockTags.has(child.nodeName);
+   if(i&&(isBlock||lastWasBlock))emit('\n',style);
+   boundaries[i]=textLength;
+   if(child.nodeType===Node.TEXT_NODE){
+    positions.set(child,textLength);
+    emit(child.data,style);
+   }else if(child.nodeName==='BR'){
+    positions.set(child,[textLength]);
+    if(child!==parent.lastChild)emit('\n',style);
+   }else if(child.nodeType===Node.ELEMENT_NODE){
+    walk(child,styleFromBoardElement(child,style));
+   }
+   lastWasBlock=isBlock;
+  }
+  boundaries[parent.childNodes.length]=textLength;
+  positions.set(parent,boundaries);
+ }
+ walk(boardEditor,{});
+ return {runs,positions};
+}
+
+function boardOffset(positions,node,offset){
+ const value=positions.get(node);
+ if(typeof value==='number')return value+offset;
+ return value?.[offset]??0;
+}
+
+function rememberBoardSelection(){
+ const selection=getSelection();
+ if(boardApplying||document.activeElement!==boardEditor||!selection.rangeCount||!boardEditor.contains(selection.anchorNode)||!boardEditor.contains(selection.focusNode))return;
+ if(selection.isCollapsed){
+  boardSelection=null;
+ }else{
+  const {positions}=captureBoard();
+  const anchor=boardOffset(positions,selection.anchorNode,selection.anchorOffset);
+  const focus=boardOffset(positions,selection.focusNode,selection.focusOffset);
+  boardSelection=anchor===focus?null:{start:Math.min(anchor,focus),end:Math.max(anchor,focus)};
+ }
+ renderBoardFormatControls();
+}
+
+function boardNodes(runs){
+ const fragment=document.createDocumentFragment();
+ for(const {text,...style} of runs){
+  if(!Object.keys(style).length){
+   fragment.append(document.createTextNode(text));
+   continue;
+  }
+  const span=document.createElement('span');
+  span.textContent=text;
+  if(style.font!==undefined){
+   span.dataset.boardFont=style.font;
+   span.style.fontFamily=boardFontFamily(style.font);
+  }
+  if(style.size!==undefined){
+   span.dataset.boardSize=style.size;
+   span.style.fontSize=style.size+'px';
+  }
+  if(style.bold!==undefined){
+   span.dataset.boardBold=style.bold;
+   span.style.fontWeight=style.bold?'700':'400';
+  }
+  if(style.ink!==undefined){
+   span.dataset.boardInk=style.ink;
+   span.style.color=style.ink;
+  }
+  if(style.mark!==undefined){
+   span.dataset.boardMark=style.mark;
+   span.style.backgroundColor=style.mark;
+  }
+  fragment.append(span);
+ }
+ return fragment;
+}
+
+function renderBoardContent(settings){
+ if(boardComposing||boardApplying)return;
+ const runs=currentBoardRuns(settings);
+ const signature=JSON.stringify(runs);
+ if(signature!==boardSignature){
+  const scroll=boardEditor.scrollTop;
+  boardEditor.replaceChildren(boardNodes(runs));
+  boardEditor.scrollTop=scroll;
+  boardSignature=signature;
+  boardSelection=null;
+ }
+ boardEditor.dataset.empty=String(!boardPlainText(runs));
+}
+
+function saveBoardContent(runs){
+ const settings=classroomSettings();
+ settings.message=boardPlainText(runs);
+ settings.richText=runs.some(run=>boardStyleKeys.some(key=>run[key]!==undefined))?runs:null;
+ boardSignature=JSON.stringify(runs);
+ boardEditor.dataset.empty=String(!settings.message);
+ persistWorkspace();
+}
+
+function restoreBoardSelection({start,end}){
+ const {positions}=captureBoard();
+ const walker=document.createTreeWalker(boardEditor,NodeFilter.SHOW_TEXT);
+ let a=null,b=null;
+ while(walker.nextNode()){
+  const node=walker.currentNode,offset=positions.get(node);
+  if(!a&&offset<=start&&offset+node.length>=start)a=[node,start-offset];
+  if(offset<=end&&offset+node.length>=end){
+   b=[node,end-offset];
+   break;
+  }
+ }
+ if(!a||!b)return;
+ const selection=getSelection();
+ boardEditor.focus({preventScroll:true});
+ selection.setBaseAndExtent(a[0],a[1],b[0],b[1]);
+}
+
+function styleBoardSelection(change){
+ if(!boardSelection||!ready)return false;
+ const selection={...boardSelection};
+ const runs=[];
+ let position=0;
+ for(const {text,...oldStyle} of captureBoard().runs){
+  const from=Math.min(text.length,Math.max(0,selection.start-position));
+  const to=Math.min(text.length,Math.max(0,selection.end-position));
+  appendBoardRun(runs,text.slice(0,from),oldStyle);
+  appendBoardRun(runs,text.slice(from,to),safeBoardRunStyle({...oldStyle,...change}));
+  appendBoardRun(runs,text.slice(to),oldStyle);
+  position+=text.length;
+ }
+ if(selection.end>position)return false;
+ const canonical=normalizedBoardRuns(runs);
+ const fragment=boardNodes(canonical);
+ const container=document.createElement('div');
+ container.append(fragment);
+ // An editor command keeps formatting changes in the browser's undo history.
+ boardApplying=true;
+ try{
+  boardEditor.focus({preventScroll:true});
+  const range=document.createRange();
+  range.selectNodeContents(boardEditor);
+  getSelection().removeAllRanges();
+  getSelection().addRange(range);
+  document.execCommand('insertHTML',false,container.innerHTML);
+  if(JSON.stringify(normalizedBoardRuns(captureBoard().runs))!==JSON.stringify(canonical)){
+   boardEditor.replaceChildren(boardNodes(canonical));
+  }
+  saveBoardContent(canonical);
+  boardSelection=selection;
+  restoreBoardSelection(selection);
+ }finally{
+  boardApplying=false;
+ }
+ renderBoardFormatControls();
+ return true;
+}
+
+function selectionFormats(){
+ if(!boardSelection)return [];
+ const formats=[];
+ let start=0;
+ for(const {text,...style} of captureBoard().runs){
+  const end=start+text.length;
+  if(end>boardSelection.start&&start<boardSelection.end)formats.push(style);
+  start=end;
+ }
+ return formats;
+}
+
+function renderBoardFormatControls(){
+ if(!by('teachScreen').open||boardApplying)return;
+ const format=safeTeachStyle(classroomSettings().format);
+ const selection=selectionFormats();
+ const chosen={...format,...selection[0]};
+ by('teachFont').value=chosen.font;
+ if(document.activeElement!==by('teachSize'))by('teachSize').value=chosen.size;
+ const weights=selection.map(style=>style.bold??format.bold);
+ const mixed=weights.some(value=>value!==weights[0]);
+ by('teachBold').setAttribute('aria-pressed',mixed?'mixed':String(chosen.bold));
+ by('teachTextColor').value=chosen.ink;
+ by('teachHighlightColor').value=format.highlight;
+ by('teachHighlight').disabled=!selection.length;
+ by('teachHighlight').setAttribute('aria-pressed',String(Boolean(selection.length)&&selection.every(style=>style.mark===format.highlight)));
+ by('teachStyleScope').textContent=selection.length?'선택 영역':'기본 서식';
+ by('teachStyleScope').dataset.selected=String(Boolean(selection.length));
+ by('teachBoardColor').value=format.background;
+ by('teachAlign').value=format.align;
+}
+
+function renderTeachStyle(settings){
+ const format=safeTeachStyle(settings.format);
+ const styles=by('teachPresentation').style;
+ styles.setProperty('--board-font',boardFontFamily(format.font));
+ styles.setProperty('--board-size',format.size+'px');
+ styles.setProperty('--board-weight',format.bold?'700':'400');
+ styles.setProperty('--board-ink',format.ink);
+ styles.setProperty('--board-bg',format.background);
+ styles.setProperty('--board-align',format.align);
+ renderBoardFormatControls();
+}
+
+function updateTeachStyle(change){
+ const format=safeTeachStyle({...safeTeachStyle(classroomSettings().format),...change});
+ updateTeach({format});
+ return format;
+}
+
+function applyTextStyle(change){
+ if(!styleBoardSelection(change))updateTeachStyle(change);
+}
+
+function insertPlainBoardText(text){
+ const selected=getSelection()?.toString()||'';
+ const available=teachTextLimit-boardPlainText(captureBoard().runs).length+selected.length;
+ const clean=text.replace(/\r\n?/g,'\n').slice(0,Math.max(0,available)).replace(/[\uD800-\uDBFF]$/u,'');
+ if(!clean)return;
+ const span=document.createElement('span');
+ span.textContent=clean;
+ document.execCommand('insertHTML',false,span.innerHTML.replace(/\n/g,'<br>'));
+}
+
+function handleBoardInput(){
+ if(!ready||boardComposing||boardApplying)return;
+ const input=captureBoard().runs;
+ const normalized=normalizedBoardRuns(input);
+ if(boardPlainText(input)!==boardPlainText(normalized)){
+  boardEditor.replaceChildren(boardNodes(normalized));
+  const selection=getSelection();
+  selection.selectAllChildren(boardEditor);
+  selection.collapseToEnd();
+ }
+ saveBoardContent(normalized);
+ rememberBoardSelection();
+}
+
+document.addEventListener('selectionchange',rememberBoardSelection);
+boardEditor.addEventListener('compositionstart',()=>{boardComposing=true});
+boardEditor.addEventListener('compositionend',()=>{boardComposing=false;handleBoardInput()});
+boardEditor.addEventListener('input',handleBoardInput);
+boardEditor.addEventListener('paste',event=>{
+ event.preventDefault();
+ insertPlainBoardText(event.clipboardData.getData('text/plain'));
+});
+boardEditor.addEventListener('drop',event=>event.preventDefault());
+
+for(const [id,details] of teachFonts){
+ by('teachFont').add(new Option(details[3],id));
+}
+for(const id of ['teachSizeDown','teachSizeUp','teachBold','teachHighlight']){
+ by(id).addEventListener('pointerdown',event=>{
+  rememberBoardSelection();
+  if(boardSelection)event.preventDefault();
+ });
+}
+for(const id of ['teachFont','teachSize','teachTextColor','teachHighlightColor']){
+ by(id).addEventListener('pointerdown',rememberBoardSelection);
+}
+for(const [id,key] of [['teachFont','font'],['teachTextColor','ink']]){
+ by(id).onchange=event=>applyTextStyle({[key]:event.target.value});
+}
+for(const [id,key] of [['teachBoardColor','background'],['teachAlign','align']]){
+ by(id).onchange=event=>updateTeachStyle({[key]:event.target.value});
+}
+by('teachBold').onclick=()=>applyTextStyle({bold:by('teachBold').getAttribute('aria-pressed')!=='true'});
+by('teachSize').onchange=event=>{
+ const value=safeTeachSize(event.target.valueAsNumber);
+ event.target.value=value;
+ applyTextStyle({size:value});
+};
+by('teachSize').onkeydown=event=>{
+ if(event.key==='Enter'){
+  event.preventDefault();
+  event.target.blur();
+ }
+};
+by('teachSizeDown').onclick=()=>applyTextStyle({size:safeTeachSize(Number(by('teachSize').value)-4)});
+by('teachSizeUp').onclick=()=>applyTextStyle({size:safeTeachSize(Number(by('teachSize').value)+4)});
+by('teachHighlight').onclick=()=>{
+ const highlighted=by('teachHighlight').getAttribute('aria-pressed')==='true';
+ styleBoardSelection({mark:highlighted?undefined:safeTeachStyle(classroomSettings().format).highlight});
+};
+by('teachHighlightColor').onchange=event=>{
+ const color=event.target.value;
+ updateTeachStyle({highlight:color});
+ styleBoardSelection({mark:color});
+};
+const legacyPinsKey='lf_pinned_v1';
 const isoDay=/^\d{4}-\d{2}-\d{2}$/;
 const classroomColors=['#182e2b','#2759b1','#c5374b'];
 const classroomPresets=[60,180,300,600];
-const teachFonts=new Map([
- ['sans','system-ui, "Malgun Gothic", sans-serif'],
- ['serif','"Nanum Myeongjo", Batang, Georgia, serif'],
- ['mono','"D2Coding", "Malgun Gothic", monospace']
-]);
-const teachDefaultStyle={font:'sans',size:48,bold:true,ink:'#141c2c',background:'#ffffff',align:'left'};
 const teachPanels=[
  {button:'teachTimerToggle',panel:'teachClockPanel'},
  {button:'teachMaterialsToggle',panel:'teachMaterialsPanel'}
@@ -3288,42 +3723,6 @@ function closeTeachPanel(){
  return true;
 }
 
-function safeTeachStyle(style){
- const color=/^#[0-9a-f]{6}$/i;
- const size=Number.isFinite(style?.size)?Math.round(style.size):teachDefaultStyle.size;
- return {
-  font:teachFonts.has(style?.font)?style.font:teachDefaultStyle.font,
-  size:Math.max(18,Math.min(120,size)),
-  bold:typeof style?.bold==='boolean'?style.bold:teachDefaultStyle.bold,
-  ink:color.test(style?.ink)?style.ink:teachDefaultStyle.ink,
-  background:color.test(style?.background)?style.background:teachDefaultStyle.background,
-  align:['left','center','right'].includes(style?.align)?style.align:teachDefaultStyle.align
- };
-}
-
-function renderTeachStyle(settings){
- const format=safeTeachStyle(settings.format);
- const styles=by('teachPresentation').style;
- styles.setProperty('--board-font',teachFonts.get(format.font));
- styles.setProperty('--board-size',format.size+'px');
- styles.setProperty('--board-weight',format.bold?'700':'400');
- styles.setProperty('--board-ink',format.ink);
- styles.setProperty('--board-bg',format.background);
- styles.setProperty('--board-align',format.align);
- by('teachFont').value=format.font;
- if(document.activeElement!==by('teachSize'))by('teachSize').value=format.size;
- by('teachBold').setAttribute('aria-pressed',String(format.bold));
- by('teachTextColor').value=format.ink;
- by('teachBoardColor').value=format.background;
- by('teachAlign').value=format.align;
-}
-
-function updateTeachStyle(change){
- const format=safeTeachStyle({...classroomSettings().format,...change});
- updateTeach({format});
- return format;
-}
-
 function paintTeachInk(){
  const canvas=by('teachCanvas');
  const width=canvas.clientWidth,height=canvas.clientHeight;
@@ -3413,10 +3812,9 @@ function renderTeachScreen(){
  by('teachPenMode').setAttribute('aria-pressed',String(!textMode));
  by('teachTypeTools').hidden=!textMode;
  by('teachInkTools').hidden=textMode;
+ renderBoardContent(settings);
  renderTeachStyle(settings);
- const message=by('teachMessage');
- message.hidden=!textMode;
- if(message.value!==settings.message)message.value=settings.message;
+ by('teachMessage').hidden=!textMode;
  by('teachInk').hidden=textMode;
  if(!textMode)paintTeachInk();
  updateInkControls();
@@ -3476,6 +3874,7 @@ by('teachScreen').addEventListener('cancel',event=>{
 });
 by('teachScreen').addEventListener('close',()=>{
  clearInterval(teachInterval);
+ boardSelection=null;
  teachStroke=null;
  teachPointer=null;
  if(document.fullscreenElement===by('teachPresentation'))document.exitFullscreen().catch(()=>{});
@@ -3507,24 +3906,7 @@ document.addEventListener('fullscreenchange',()=>{
  button.setAttribute('aria-label',button.title);
 });
 by('teachTextMode').onclick=()=>updateTeach({mode:'text'});
-by('teachPenMode').onclick=()=>updateTeach({mode:'pen'});
-for(const [id,key] of [['teachFont','font'],['teachTextColor','ink'],['teachBoardColor','background'],['teachAlign','align']]){
- by(id).onchange=event=>updateTeachStyle({[key]:event.target.value});
-}
-by('teachBold').onclick=()=>updateTeachStyle({bold:!safeTeachStyle(classroomSettings().format).bold});
-by('teachSize').onchange=event=>{
- event.target.value=updateTeachStyle({size:event.target.valueAsNumber}).size;
-};
-by('teachSize').onkeydown=event=>{
- if(event.key==='Enter')event.target.blur();
-};
-by('teachSizeDown').onclick=()=>updateTeachStyle({size:safeTeachStyle(classroomSettings().format).size-4});
-by('teachSizeUp').onclick=()=>updateTeachStyle({size:safeTeachStyle(classroomSettings().format).size+4});
-by('teachMessage').oninput=()=>{
- if(!ready)return;
- classroomSettings().message=by('teachMessage').value;
- persistWorkspace();
-};
+by('teachPenMode').onclick=()=>{boardSelection=null;updateTeach({mode:'pen'})};
 by('teachCanvas').onpointerdown=event=>{
  const settings=classroomSettings();
  if(!ready||teachStroke||event.button!==0)return;
