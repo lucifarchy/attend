@@ -140,7 +140,37 @@ function resultRow(parent,name,sub,action){const b=btn(parent,'',action,'kbResul
 form.onsubmit=async e=>{e.preventDefault();if(!city.value||!queryInput.value.trim())return message('지역과 검색어를 입력하세요.');clearSelection();const g=gen,c=city.value,q=queryInput.value.trim(),m=mode;results.hidden=false;resultTitle.textContent=m==='route'?'노선 검색 결과':'정류장 검색 결과';empty(resultList,'검색 중…');search.disabled=true;message('검색 중…');try{const j=await apiBus({op:m==='route'?'routes':'stationSearch',city:c,q});if(!current(g))return;resultList.replaceChildren();for(const r of j.rows){if(m==='route')resultRow(resultList,r.name+'번',[r.start,r.end].filter(Boolean).join(' → '),()=>openRoute(c,r,null,cityName(c)));else resultRow(resultList,r.name,r.number?'정류장 번호 '+r.number:'정류장 번호 미제공',()=>openStation(c,r,cityName(c)))}if(!j.rows.length)empty(resultList,'검색 결과가 없습니다.');message(j.rows.length?j.rows.length+'개 검색 결과':'검색 결과가 없습니다.')}catch(e){if(current(g)){empty(resultList,e.message);message('검색 실패')}}finally{if(current(g))search.disabled=false}};
 function formatTime(v){const a=String(v||'');if(/^\d{14}$/.test(a))return a.slice(8,10)+':'+a.slice(10,12);if(/^\d{3,4}$/.test(a)){const t=a.padStart(4,'0');return t.slice(0,2)+':'+t.slice(2);}return a||'미제공'}
 function renderInfo(r){renderSchedule(r);summary.textContent=[r.start,r.end].filter(Boolean).join(' → ');metrics.replaceChildren();metrics.hidden=false;for(const [k,v] of [['첫차',formatTime(r.first)],['막차',formatTime(r.last)],['배차 간격',intervalLabel(r.interval)]]){const x=el('div',metrics,null,'kbMetric');el('small',x,k);el('b',x,v)}if(r.sat||r.sun)summary.textContent+=' · 주말 배차 '+[r.sat?'토 '+r.sat+'분':'',r.sun?'일 '+r.sun+'분':''].filter(Boolean).join(' / ')}
-function renderOfficial(name){official.replaceChildren();const href=sourceLinks.find(([re])=>re.test(name))?.[1];const a=el('a',official,href?'지역 공식 버스정보·시간표 ↗':'광역 공식 버스정보 ↗');a.href=href||'https://www.tsbis.kr/';a.target='_blank';a.rel='noopener noreferrer';if(!href)a.title='지역별 상세 시간표 링크 미확인'}
+// Official-site links: copy the selected route before opening the external page.
+// No third-party page is modified, and unverified URL parameters are not used.
+function officialDestination(name){return sourceLinks.find(([re])=>re.test(String(name||'')))?.[1]||null}
+function officialRouteNumber(route){return String(route?.name??'').trim().replace(/(?:\s*번)\s*$/,'').trim()}
+function copyRouteSynchronously(number){
+ const previous=document.activeElement;
+ const field=document.createElement('textarea');
+ field.value=number;field.readOnly=true;field.setAttribute('aria-label','복사할 버스 번호');
+ Object.assign(field.style,{position:'fixed',left:'0',top:'0',width:'1px',height:'1px',opacity:'0',fontSize:'16px',pointerEvents:'none'});
+ document.body.append(field);
+ try{field.focus({preventScroll:true});field.select();field.setSelectionRange(0,field.value.length);return document.execCommand('copy')===true}
+ catch{return false}
+ finally{field.remove();try{previous?.focus({preventScroll:true})}catch{}}
+}
+function copyOfficialNumber(number){
+ const success=()=>announce(number+'번 노선번호 복사 완료 · 공식 사이트 검색창에 붙여넣으세요.');
+ const failure=()=>announce('자동 복사 실패 · 공식 사이트 검색창에 '+number+'을(를) 입력하세요.');
+ // Copy synchronously before a new tab takes focus; use the modern API as fallback.
+ if(copyRouteSynchronously(number)){success();return}
+ if(navigator.clipboard?.writeText){try{navigator.clipboard.writeText(number).then(success,failure)}catch{failure()}}
+ else failure();
+}
+function configureOfficialLink(link,name,route,label){
+ const href=officialDestination(name),number=officialRouteNumber(route);
+ link.href=href||'https://www.tsbis.kr/';link.target='_blank';link.rel='noopener noreferrer';
+ link.textContent=label;link.title=number?number+'번 복사 후 공식 사이트 열기':(href?'지역 공식 사이트 열기':'지역별 상세 시간표 링크 미확인');
+ if(number)link.setAttribute('aria-label',label.replace(' ↗','')+' · '+number+'번 복사 후 새 탭 열기');else link.removeAttribute('aria-label');
+ // Keep the native anchor action for reliable new tabs on mobile and desktop.
+ link.onclick=number?()=>copyOfficialNumber(number):null;
+}
+function renderOfficial(name){official.replaceChildren();const href=officialDestination(name);const a=el('a',official);configureOfficialLink(a,name,selected?.route,href?'지역 공식 버스정보·시간표 ↗':'광역 공식 버스정보 ↗')}
 // The providers supply first/last and interval, not a nationwide actual departure list.
 function timeMinutes(v){const t=formatTime(v).match(/^(\d{1,2}):(\d{2})$/);if(!t)return null;const h=Number(t[1]),m=Number(t[2]);return h<=47&&m<60?h*60+m:null}
 function intervalMinutes(v){const m=String(v??'').trim().match(/^(\d{1,3})(?:\s*분)?$/);const n=m?Number(m[1]):0;return n>0&&n<=240?n:null}
@@ -165,8 +195,12 @@ scheduleDetails.addEventListener('toggle',()=>{if(scheduleDetails.open)updatePas
 let scheduleData=null;
 function renderSchedule(r){
  scheduleData=r;scheduleCard.hidden=false;scheduleRows.replaceChildren();scheduleDay.replaceChildren();
- const url=sourceLinks.find(([re])=>re.test(selected?.cityName||''))?.[1];scheduleLink.href=url||'https://www.tsbis.kr/';scheduleLink.textContent=url?'공식 시간표 확인 ↗':'공식 버스정보 확인 ↗';
+ const name=selected?.cityName||'',url=officialDestination(name),number=officialRouteNumber(r);
+ configureOfficialLink(scheduleLink,name,r,url?'공식 시간표 확인 ↗':'공식 버스정보 확인 ↗');
+ // Keep both links synchronized even when the API returns an updated route name.
+ if(selected)renderOfficial(name);
  scheduleNotice.textContent='공식 API 제공 운행정보 · 회차별 출발시각은 제공되지 않습니다. 정확한 배차시간표는 지역 공식 사이트에서 확인하세요.';
+ if(number)scheduleNotice.textContent+=' 버튼을 누르면 '+number+'번 노선번호가 복사됩니다. 새로 열린 공식 사이트의 검색창에 붙여넣으세요.';
  for(const [label,value] of [['기점 첫차',formatTime(r.first)],['기점 막차',formatTime(r.last)],['기본 배차',intervalLabel(r.interval)],['토요일 배차',intervalLabel(r.sat)],['일요일 배차',intervalLabel(r.sun)]]){const x=el('div',scheduleRows,null,'kbScheduleCell');el('small',x,label);el('strong',x,value)}
  // A range or missing interval must never be converted to a guessed timetable.
  for(const [label,v] of [['기본 배차 (요일 미지정)',r.interval],['토요일 배차',r.sat],['일요일 배차',r.sun]])if(intervalMinutes(v)){const o=el('option',scheduleDay,label);o.value=String(intervalMinutes(v))}
